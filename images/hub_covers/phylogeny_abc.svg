@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="演化樹互動教學封面">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F6FAF7"/>
+      <stop offset="55%" stop-color="#EFF7F3"/>
+      <stop offset="100%" stop-color="#E7F2EC"/>
+    </linearGradient>
+    <linearGradient id="branchA" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0F766E"/>
+      <stop offset="100%" stop-color="#14B8A6"/>
+    </linearGradient>
+    <linearGradient id="branchB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="branchC" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#0F172A" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bg)"/>
+
+  <!-- Subtle dot grid -->
+  <g fill="#0F766E" opacity="0.08">
+    <circle cx="80" cy="80" r="3"/><circle cx="140" cy="80" r="3"/><circle cx="200" cy="80" r="3"/>
+    <circle cx="80" cy="140" r="3"/><circle cx="140" cy="140" r="3"/><circle cx="200" cy="140" r="3"/>
+    <circle cx="760" cy="400" r="3"/><circle cx="820" cy="400" r="3"/><circle cx="880" cy="400" r="3"/>
+    <circle cx="760" cy="460" r="3"/><circle cx="820" cy="460" r="3"/><circle cx="880" cy="460" r="3"/>
+  </g>
+
+  <!-- Left typography -->
+  <g font-family="Inter, 'Noto Sans TC', 'Microsoft JhengHei', sans-serif">
+    <rect x="64" y="138" width="246" height="32" rx="16" fill="#0F766E" fill-opacity="0.12"/>
+    <text x="82" y="159" font-size="14" font-weight="800" letter-spacing="1.4" fill="#0F766E">PHYLOGENETIC TREE · INTERACTIVE</text>
+
+    <text x="64" y="236" font-size="56" font-weight="900" fill="#0F172A" letter-spacing="-1">演化樹</text>
+    <text x="64" y="302" font-size="56" font-weight="900" fill="#0F766E" letter-spacing="-1">互動教學</text>
+
+    <line x1="64" y1="334" x2="360" y2="334" stroke="#CBD5E1" stroke-width="2"/>
+    <text x="64" y="372" font-size="22" font-weight="700" fill="#475569">分類與親緣關係建構 · A / B / C</text>
+  </g>
+
+  <!-- Right phylogenetic tree card -->
+  <g filter="url(#softShadow)">
+    <rect x="448" y="64" width="448" height="412" rx="28" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  </g>
+
+  <!-- Cladogram branches -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Root to main split -->
+    <path d="M 498 270 H 566" stroke="#334155" stroke-width="6"/>
+    <!-- Upper branch to A -->
+    <path d="M 566 270 V 148 H 736" stroke="url(#branchA)" stroke-width="6"/>
+    <!-- Lower split -->
+    <path d="M 566 270 V 332 H 638" stroke="#334155" stroke-width="6"/>
+    <!-- Branch to B -->
+    <path d="M 638 332 V 270 H 736" stroke="url(#branchB)" stroke-width="6"/>
+    <!-- Branch to C -->
+    <path d="M 638 332 V 392 H 736" stroke="url(#branchC)" stroke-width="6"/>
+  </g>
+
+  <!-- Internal nodes -->
+  <circle cx="566" cy="270" r="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="4.5"/>
+  <circle cx="638" cy="332" r="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="4.5"/>
+  <circle cx="498" cy="270" r="7" fill="#0F766E"/>
+
+  <!-- Tip badges A, B, C -->
+  <g font-family="Inter, sans-serif" font-weight="900" font-size="30" text-anchor="middle">
+    <!-- Node A -->
+    <rect x="748" y="112" width="108" height="72" rx="18" fill="#ECFDF5" stroke="#14B8A6" stroke-width="3"/>
+    <text x="802" y="159" fill="#0F766E">A</text>
+
+    <!-- Node B -->
+    <rect x="748" y="234" width="108" height="72" rx="18" fill="#EFF6FF" stroke="#3B82F6" stroke-width="3"/>
+    <text x="802" y="281" fill="#1D4ED8">B</text>
+
+    <!-- Node C -->
+    <rect x="748" y="356" width="108" height="72" rx="18" fill="#FFFBEB" stroke="#F59E0B" stroke-width="3"/>
+    <text x="802" y="403" fill="#B45309">C</text>
+  </g>
+</svg>

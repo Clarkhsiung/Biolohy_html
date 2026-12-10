@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>混亂邪惡麵點演化樹｜分類與演化樹的建構差異</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=JetBrains+Mono:wght@600;800&family=Noto+Sans+TC:wght@600;700;900&display=swap">
+<style>
+  :root {
+    --canvas: #FBF8F3;
+    --card: #FFFFFF;
+    --ink: #1C1917;
+    --ink-2: #57534E;
+    --ink-3: #8A817C;
+    --line: rgba(28, 25, 23, .14);
+    --line-strong: rgba(28, 25, 23, .26);
+    --teal: #1B6B5A;
+    --teal-soft: rgba(27, 107, 90, .12);
+    --blue: #1D4ED8;
+    --blue-soft: rgba(29, 78, 216, .12);
+    --coral: #D92D42;
+    --coral-soft: rgba(217, 45, 66, .12);
+    --amber: #B86E08;
+    --amber-soft: rgba(184, 110, 8, .15);
+    --purple: #6D28D9;
+    --purple-soft: rgba(109, 40, 217, .12);
+    --gray-soft: rgba(87, 83, 78, .14);
+    --font-sans: 'Inter', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden;
+    background: #141210; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-sans); color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .deck {
+    position: relative; width: 1920px; height: 1080px; flex: none;
+    overflow: hidden; background: var(--canvas);
+    transform: scale(var(--deck-scale, 1)); transform-origin: center center;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, .55);
+  }
+
+  .slide {
+    position: absolute; inset: 0;
+    padding: 24px 52px 60px;
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none; z-index: 1;
+    transition: opacity .22s ease;
+  }
+  .slide.is-active { opacity: 1; pointer-events: auto; z-index: 3; }
+
+  .s-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 10px; border-bottom: 4px solid var(--line);
+    margin-bottom: 18px; flex: none; gap: 20px;
+  }
+  .s-title {
+    font-size: 92px; font-weight: 900; line-height: 1.04; margin: 0;
+    letter-spacing: -.02em; color: var(--ink); white-space: nowrap;
+  }
+  .s-title.hero { font-size: 108px; }
+  .s-title-zh {
+    font-size: 46px; font-weight: 800; color: var(--ink-2); margin-left: 20px;
+  }
+  .s-num {
+    font-family: var(--font-mono); font-size: 34px; font-weight: 800;
+    color: var(--ink-3); flex: none;
+  }
+
+  .s-body {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    min-height: 0; height: 100%;
+  }
+
+  /* Slide 1: Cover 4x2 Vertical Grid */
+  .cover-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 20px; height: 100%; min-height: 0; width: 100%;
+  }
+  .food-hero-card {
+    background: var(--card); border: 4px solid var(--line); border-radius: 24px;
+    padding: 16px 14px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; gap: 8px; min-width: 0;
+    box-shadow: 0 8px 24px rgba(28,25,23,.06);
+  }
+  .food-hero-card.outgroup { border-color: var(--purple); background: #FAF5FF; }
+  .food-hero-card.trap     { border-color: var(--coral);  background: #FFF5F6; }
+  .food-hero-card.ferment  { border-color: var(--amber);  background: #FFFBEB; }
+  .food-hero-card img {
+    width: 240px; height: 185px; object-fit: cover; border-radius: 16px; flex: none;
+    box-shadow: 0 6px 14px rgba(28,25,23,.14);
+  }
+  .food-name { font-size: 44px; font-weight: 900; color: var(--ink); line-height: 1.1; }
+  .food-role {
+    font-size: 26px; font-weight: 900; padding: 5px 14px;
+    border-radius: 999px; background: var(--teal-soft); color: var(--teal);
+    white-space: nowrap;
+  }
+  .food-hero-card.outgroup .food-role { background: var(--purple-soft); color: var(--purple); }
+  .food-hero-card.trap     .food-role { background: var(--coral-soft);  color: var(--coral); }
+  .food-hero-card.ferment  .food-role { background: var(--amber-soft);  color: var(--amber); }
+
+  /* Slide 2: Transposed Matrix (8 Large Food Columns x 7 Trait Rows) */
+  .trait-table {
+    width: 100%; border-collapse: collapse; background: #fff;
+    border-radius: 20px; overflow: hidden; box-shadow: 0 8px 26px rgba(28,25,23,.08);
+    table-layout: fixed;
+  }
+  .trait-table th, .trait-table td {
+    padding: 8px 6px; text-align: center; font-size: 32px; font-weight: 800;
+    border-bottom: 2px solid var(--line);
+  }
+  .trait-table thead th {
+    background: #FAF8F5; color: var(--ink); vertical-align: bottom;
+    padding: 12px 6px 10px; border-bottom: 4px solid var(--teal);
+  }
+  .trait-table thead th.corner-th {
+    background: var(--teal); color: #fff; font-size: 32px; font-weight: 900;
+    vertical-align: middle; width: 230px;
+  }
+  .food-th-box {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .food-th-box img {
+    width: 176px; height: 132px; object-fit: cover; border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(28,25,23,.14);
+  }
+  .food-th-name { font-size: 32px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
+  .trait-table tbody th.row-th {
+    background: var(--teal); color: #fff; font-size: 28px; font-weight: 900;
+    cursor: pointer; white-space: nowrap; transition: background .15s;
+    text-align: left; padding-left: 18px;
+  }
+  .trait-table tbody th.row-th.trap-th { background: var(--coral); }
+  .trait-table tbody th.row-th:hover { filter: brightness(.92); }
+  .trait-table tbody tr.row-active th.row-th { background: var(--amber); }
+  .trait-table tbody tr.row-active td { background: rgba(184, 110, 8, .13); }
+  .trait-table tbody tr:last-child td,
+  .trait-table tbody tr:last-child th { border-bottom: none; }
+  .val-1 {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: var(--teal-soft); color: var(--teal); font-weight: 900;
+  }
+  .val-0 {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: rgba(28,25,23,.05); color: var(--ink-3); font-weight: 800;
+  }
+  .val-w {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 50px; height: 50px; border-radius: 50%;
+    background: var(--coral-soft); color: var(--coral); font-weight: 900;
+  }
+  .tag-pill {
+    display: inline-block; padding: 5px 12px; border-radius: 10px;
+    font-size: 24px; font-weight: 900; white-space: nowrap;
+  }
+  .tag-auto { background: var(--purple-soft); color: var(--purple); }
+  .tag-syn  { background: var(--teal-soft); color: var(--teal); }
+  .tag-anc  { background: var(--gray-soft); color: var(--ink-2); }
+  .tag-trap { background: var(--coral-soft); color: var(--coral); }
+  .tag-node { background: var(--amber-soft); color: var(--amber); }
+
+  /* Slide 3: Drag Lab A */
+  .lab-grid {
+    display: grid; grid-template-columns: 370px 1fr; gap: 20px;
+    height: 100%; min-height: 0;
+  }
+  .panel {
+    background: #fff; border: 3px solid var(--line); border-radius: 22px;
+    padding: 14px 16px; display: flex; flex-direction: column; min-height: 0;
+    box-shadow: 0 8px 24px rgba(28,25,23,.06); overflow: hidden;
+  }
+  .pool-lbl { font-size: 23px; font-weight: 900; margin: 2px 0 6px; flex: none; }
+  .trait-pool { display: flex; flex-direction: column; gap: 7px; }
+  .drag-chip {
+    display: flex; align-items: center; justify-content: center;
+    padding: 8px 12px; border-radius: 12px; font-size: 26px; font-weight: 900;
+    cursor: grab; touch-action: none; border: 3px solid transparent;
+    transition: transform .14s, opacity .14s;
+  }
+  .drag-chip:active { cursor: grabbing; }
+  .drag-chip.evo  { background: #ECFDF5; border-color: var(--teal); color: var(--teal); }
+  .drag-chip.trap { background: #FFF1F2; border-color: var(--coral); color: var(--coral); }
+  .drag-chip.used { opacity: .34; filter: grayscale(.4); }
+
+  .drag-ghost {
+    position: fixed; pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 18px 40px rgba(28,25,23,.28); border-radius: 16px; opacity: .96;
+  }
+
+  .builder-right { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .slots-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; flex: none; }
+  .step-slot {
+    background: #FAF8F5; border: 4px dashed var(--line-strong); border-radius: 16px;
+    padding: 8px 10px; min-height: 86px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; position: relative; transition: all .15s;
+  }
+  .step-slot.drop-hover  { border-color: var(--blue); background: var(--blue-soft); transform: scale(1.03); }
+  .step-slot.filled-evo  { border-style: solid; border-color: var(--teal); background: #ECFDF5; }
+  .step-slot.filled-trap { border-style: solid; border-color: var(--coral); background: #FFF1F2; }
+  .slot-num { font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: var(--ink-3); }
+  .slot-val { font-size: 26px; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+  .slot-remove {
+    position: absolute; top: 5px; right: 6px; width: 26px; height: 26px;
+    border-radius: 50%; border: none; background: rgba(28,25,23,.12);
+    color: var(--ink); font-size: 18px; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .slot-remove:hover { background: var(--coral); color: #fff; }
+
+  .tree-stage {
+    flex: 1; background: #fff; border: 3px solid var(--line); border-radius: 22px;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .tree-svg-box { flex: 1; width: 100%; min-height: 0; }
+  .tree-svg-box svg { width: 100%; height: 100%; display: block; }
+
+  .diag-bar {
+    flex: none; padding: 10px 20px; border-top: 3px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    background: #FAF8F5; min-height: 62px;
+  }
+  .diag-badge {
+    padding: 6px 18px; border-radius: 999px; font-size: 27px; font-weight: 900;
+    white-space: nowrap;
+  }
+  .diag-ok   { background: var(--teal); color: #fff; }
+  .diag-warn { background: var(--amber); color: #fff; }
+  .diag-err  { background: var(--coral); color: #fff; }
+  .diag-idle { background: var(--gray-soft); color: var(--ink-2); }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .action-btn {
+    border: 3px solid var(--ink); background: #fff; color: var(--ink);
+    padding: 8px 14px; border-radius: 12px; font-size: 23px; font-weight: 900;
+    cursor: pointer; transition: all .15s; font-family: var(--font-sans); white-space: nowrap;
+  }
+  .action-btn:hover { background: var(--ink); color: #fff; }
+  .action-btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .action-btn.danger  { background: var(--coral); border-color: var(--coral); color: #fff; }
+
+  /* Slide 4: Interactive Cladogram (Node Drop + Rotation) */
+  .s4-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; flex: none; gap: 12px;
+  }
+  .s4-tray {
+    display: flex; gap: 7px; background: #fff; border: 3px solid var(--line);
+    border-radius: 16px; padding: 6px 10px; align-items: center; flex-wrap: nowrap;
+  }
+  .mini-item {
+    display: flex; align-items: center; gap: 6px; padding: 5px 10px;
+    border-radius: 12px; border: 3px solid var(--line-strong); background: #FAF8F5;
+    cursor: grab; touch-action: none; font-size: 22px; font-weight: 900;
+    white-space: nowrap; transition: transform .14s;
+  }
+  .mini-item:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .mini-item img { width: 38px; height: 32px; object-fit: cover; border-radius: 6px; flex: none; }
+  .mini-item.placed { opacity: .36; }
+
+  .s4-stage {
+    flex: 1; min-height: 0; display: grid; grid-template-columns: 1.48fr 0.52fr; gap: 18px;
+    overflow: hidden;
+  }
+  .tree-interactive-wrap {
+    position: relative; width: 100%; height: 100%;
+    background: #fff; border: 3px solid var(--line); border-radius: 22px;
+    box-shadow: 0 8px 24px rgba(28,25,23,.06); overflow: hidden;
+  }
+  .tree-interactive-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .node-anchor {
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 5px; z-index: 6;
+  }
+  .node-drop-zone {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 4px solid var(--blue); background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform .14s, box-shadow .14s, background .14s;
+  }
+  .node-drop-zone.is-selected { background: var(--blue); box-shadow: 0 0 0 6px rgba(29, 78, 216, .22); }
+  .node-drop-zone.has-item {
+    width: 66px; height: 66px; border-color: var(--amber); background: #FFFBEB;
+    box-shadow: 0 6px 16px rgba(184, 110, 8, .28);
+  }
+  .node-drop-zone.has-item img {
+    width: 58px; height: 58px; object-fit: cover; border-radius: 50%; pointer-events: none;
+  }
+  .node-drop-zone.drop-hover { transform: scale(1.25); border-color: var(--amber); background: #FEF3C7; }
+  .node-rot-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 2.5px solid var(--teal); background: #ECFDF5; color: var(--teal);
+    font-size: 20px; font-weight: 900; line-height: 1;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: transform .18s, background .14s, color .14s; padding: 0;
+  }
+  .node-rot-btn:hover { background: var(--teal); color: #fff; transform: rotate(90deg); }
+  .node-rot-btn.flipped { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+  .leaf-drop-slot {
+    position: absolute; transform: translate(-50%, 0);
+    width: 11.4%; height: 19.5%;
+    border: 3.5px dashed var(--line-strong); border-radius: 14px;
+    background: #FAF8F5; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 4px 2px; z-index: 5; transition: border-color .15s, background .15s, transform .15s;
+  }
+  .leaf-drop-slot.drop-hover { border-color: var(--blue); background: var(--blue-soft); transform: translate(-50%, -4px) scale(1.04); }
+  .leaf-drop-slot.filled-ok  { border-style: solid; border-color: var(--teal); background: #ECFDF5; }
+  .leaf-drop-slot.filled-bad { border-style: solid; border-color: var(--coral); background: #FFF1F2; }
+  .leaf-drop-slot img {
+    width: 82px; height: 60px; object-fit: cover; border-radius: 10px; pointer-events: none;
+  }
+  .leaf-slot-name { font-size: 22px; font-weight: 900; white-space: nowrap; color: var(--ink); }
+  .leaf-slot-hint { font-size: 19px; font-weight: 900; color: var(--ink-3); }
+
+  .inspector-panel {
+    background: #fff; border: 3px solid var(--line); border-radius: 22px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 8px 24px rgba(28,25,23,.06); min-height: 0; overflow: hidden;
+  }
+  .insp-card { border-radius: 14px; padding: 12px 14px; border-left: 8px solid var(--teal); background: #FAF8F5; }
+  .insp-card.anc  { border-left-color: var(--ink-2); }
+  .insp-card.syn  { border-left-color: var(--teal); background: #ECFDF5; }
+  .insp-card.auto { border-left-color: var(--purple); background: #FAF5FF; }
+  .insp-card.node { border-left-color: var(--amber); background: #FFFBEB; }
+  .insp-lbl { font-size: 24px; font-weight: 900; margin-bottom: 6px; }
+  .insp-val { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  /* Slide 5: Blur-Mask Table */
+  .ed-table {
+    width: 100%; border-collapse: collapse; background: #fff;
+    border-radius: 22px; overflow: hidden; box-shadow: 0 10px 30px rgba(28,25,23,.08);
+  }
+  .ed-table th { padding: 20px 16px; font-size: 50px; font-weight: 900; color: #fff; background: var(--teal); }
+  .ed-table th:nth-child(2) { background: var(--coral); }
+  .ed-table th:nth-child(3) { background: var(--blue); }
+  .ed-table td {
+    padding: 26px 18px; border-bottom: 3px solid var(--line); vertical-align: middle;
+    font-size: 46px; font-weight: 800; line-height: 1.24;
+  }
+  .ed-table tr:last-child td { border-bottom: none; }
+  .ed-table.centered th, .ed-table.centered td { text-align: center; }
+
+  /* Signature Frosted Blur-Mask (2-2 Genetics Standard, no "點擊揭示" text) */
+  .blur-ans {
+    cursor: pointer; padding: 10px 22px; border-radius: 12px; display: inline-block;
+    background: rgba(20,30,40,.09); color: transparent; text-shadow: 0 0 18px rgba(20,30,40,.5);
+    transition: all .25s ease; user-select: none;
+  }
+  .blur-ans:hover:not(.revealed) { background: rgba(20,30,40,.14); }
+  .blur-ans.revealed { background: transparent; color: var(--teal, var(--forest, #1B6B5A)); text-shadow: none; }
+  .blur-ans * { transition: color .25s ease, text-shadow .25s ease; }
+  .blur-ans:not(.revealed) * {
+    color: transparent !important; background: transparent !important;
+    box-shadow: none !important; animation: none !important;
+    text-shadow: 0 0 18px rgba(20,30,40,.5) !important;
+  }
+
+  /* Auto-collapsing Navigation Dock */
+  .nav-hotzone { position: fixed; right: 0; bottom: 0; width: 120px; height: 90px; z-index: 90; }
+  .nav-dock {
+    position: fixed; right: 24px; bottom: 18px; z-index: 100;
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(28, 25, 23, .92); color: #fff;
+    padding: 10px 16px; border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .nav-dock.visible, .nav-dock.pinned { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .nav-btn {
+    border: none; background: rgba(255,255,255,.14); color: #fff;
+    padding: 8px 16px; border-radius: 999px; font-size: 24px; font-weight: 800;
+    cursor: pointer; font-family: var(--font-sans);
+  }
+  .nav-btn:hover { background: var(--teal); }
+  .nav-btn.is-cur { background: var(--amber); color: #fff; }
+  .nav-counter { font-family: var(--font-mono); font-size: 24px; font-weight: 800; padding: 0 8px; color: #D6D3D1; }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ==================== SLIDE 1: COVER ==================== -->
+  <section class="slide is-active">
+    <div class="s-head">
+      <h1 class="s-title hero">混亂邪惡麵點演化樹<span class="s-title-zh">分類 vs. 演化樹</span></h1>
+      <div class="s-num">01 / 05</div>
+    </div>
+    <div class="s-body">
+      <div class="cover-grid" id="coverGrid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 2: TRAIT MATRIX ==================== -->
+  <section class="slide">
+    <div class="s-head">
+      <h1 class="s-title">麵點特徵矩陣<span class="s-title-zh">0 / 1 編碼</span></h1>
+      <div class="s-num">02 / 05</div>
+    </div>
+    <div class="s-body">
+      <table class="trait-table" id="matrixTable">
+        <thead id="matrixHead"></thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 3: DRAG LAB A ==================== -->
+  <section class="slide">
+    <div class="s-head">
+      <h1 class="s-title">拖曳建樹<span class="s-title-zh">依麵皮構造 vs. 依烹調命名</span></h1>
+      <div class="s-num">03 / 05</div>
+    </div>
+    <div class="s-body">
+      <div class="lab-grid">
+        <div class="panel">
+          <div class="pool-lbl" style="color:var(--teal);">● 構造共衍徵（麵皮本質）</div>
+          <div class="trait-pool" id="evoPool"></div>
+
+          <div class="pool-lbl" style="color:var(--coral); margin-top: 10px;">▲ 混亂邪惡分類（烹調／名字）</div>
+          <div class="trait-pool" id="trapPool"></div>
+
+          <div style="margin-top:auto; padding-top:10px; border-top:2px solid var(--line);" class="btn-row">
+            <button class="action-btn danger" onclick="applyPreset('traditional')">混亂分類</button>
+            <button class="action-btn primary" onclick="applyPreset('evolution')">麵皮演化樹</button>
+            <button class="action-btn" onclick="applyPreset('clear')">清空</button>
+          </div>
+        </div>
+
+        <div class="builder-right">
+          <div class="slots-bar" id="stepSlots"></div>
+          <div class="tree-stage">
+            <div class="tree-svg-box" id="dynamicTreeBox"></div>
+            <div class="diag-bar" id="diagBar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 4: INTERACTIVE CLADOGRAM ==================== -->
+  <section class="slide">
+    <div class="s-head">
+      <h1 class="s-title">麵點演化操作台<span class="s-title-zh">拖曳至末端或節點・點擊 ↻ 旋轉節點</span></h1>
+      <div class="s-num">04 / 05</div>
+    </div>
+    <div class="s-body" style="justify-content: flex-start;">
+      <div class="s4-top">
+        <div class="btn-row">
+          <button class="action-btn primary" onclick="autoFillS4()">填入</button>
+          <button class="action-btn" onclick="resetRotations()">重置旋轉</button>
+          <button class="action-btn" onclick="resetS4()">清空</button>
+        </div>
+        <div class="s4-tray" id="s4Tray"></div>
+      </div>
+
+      <div class="s4-stage">
+        <div id="s4Workspace" style="height:100%; min-height:0;"></div>
+        <div class="inspector-panel" id="s4Inspector"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 5: COMPARISON TABLE ==================== -->
+  <section class="slide">
+    <div class="s-head">
+      <h1 class="s-title">混亂分類 vs. 演化樹<span class="s-title-zh">核心比較</span></h1>
+      <div class="s-num">05 / 05</div>
+    </div>
+    <div class="s-body" style="justify-content: space-between; gap: 24px;">
+      <table class="ed-table centered">
+        <thead>
+          <tr>
+            <th style="width: 24%;">項目</th>
+            <th style="width: 38%;">混亂表型分類</th>
+            <th style="width: 38%;">麵皮演化樹</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>煎烤酥脆</strong></td>
+            <td><span class="blur-ans">胡椒餅＋水煎包＋鍋貼<br>混成<strong>複系群</strong></span></td>
+            <td><span class="blur-ans">鍋貼與水餃同源<br>（<strong>烹調趨同</strong>）</span></td>
+          </tr>
+          <tr>
+            <td><strong>水晶餃</strong></td>
+            <td><span class="blur-ans">因名字有「餃」<br>誤與水餃綁一起</span></td>
+            <td><span class="blur-ans">獨衍<strong>木薯透明皮</strong><br>非小麥薄皮支</span></td>
+          </tr>
+          <tr>
+            <td><strong>雲吞・扁食</strong></td>
+            <td><span class="blur-ans">因地區名稱不同<br>常被當成不同類</span></td>
+            <td><span class="blur-ans">共衍<strong>方形超薄雲皮</strong><br>旋轉節點親緣不變</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="action-btn primary" style="font-size:34px; padding:14px 30px;" onclick="toggleSlideBlur(this)">全部顯示 / 隱藏</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Auto-collapsing Navigation Dock -->
+<div class="nav-hotzone" id="navHotzone"></div>
+<div class="nav-dock" id="navDock">
+  <button class="nav-btn" onclick="prev()">◀</button>
+  <button class="nav-btn" data-go="0" onclick="go(0)">1</button>
+  <button class="nav-btn" data-go="1" onclick="go(1)">2</button>
+  <button class="nav-btn" data-go="2" onclick="go(2)">3</button>
+  <button class="nav-btn" data-go="3" onclick="go(3)">4</button>
+  <button class="nav-btn" data-go="4" onclick="go(4)">5</button>
+  <span class="nav-counter" id="navCounter">1/5</span>
+  <button class="nav-btn" onclick="next()">▶</button>
+</div>
+
+<script>
+/* ==================== 1. 8-FOOD DATA (FROM 水煎包.pptx) ==================== */
+const FOODS = [
+  {
+    id: 'mantou', name: '饅頭', role: '外群（無餡發酵）', cardClass: 'outgroup',
+    img: 'images/dumplings/image17.jpeg',
+    traits: { dough: 1, filled: 0, unleavened: 0, wheat_thin: 0, round_skin: 0, square_skin: 0, crispy: 0, named_jiao: 0, soup: 0 }
+  },
+  {
+    id: 'hujiaobing', name: '胡椒餅', role: '發酵皮・烤酥脆', cardClass: 'ferment',
+    img: 'images/dumplings/image12.jpeg',
+    traits: { dough: 1, filled: 1, unleavened: 0, wheat_thin: 0, round_skin: 0, square_skin: 0, crispy: 1, named_jiao: 0, soup: 0 }
+  },
+  {
+    id: 'shuijianbao', name: '水煎包', role: '發酵皮・平底煎', cardClass: 'ferment',
+    img: 'images/dumplings/image1.png',
+    traits: { dough: 1, filled: 1, unleavened: 0, wheat_thin: 0, round_skin: 0, square_skin: 0, crispy: 1, named_jiao: 0, soup: 0 }
+  },
+  {
+    id: 'shuijingjiao', name: '水晶餃', role: '木薯透明皮・陷阱', cardClass: 'trap',
+    img: 'images/dumplings/image13.jpeg',
+    traits: { dough: 1, filled: 1, unleavened: 1, wheat_thin: 0, round_skin: 0, square_skin: 0, crispy: 0, named_jiao: 1, soup: 1 }
+  },
+  {
+    id: 'shuijiao', name: '水餃', role: '圓形小麥皮・煮', cardClass: '',
+    img: 'images/dumplings/image7.jpeg',
+    traits: { dough: 1, filled: 1, unleavened: 1, wheat_thin: 1, round_skin: 1, square_skin: 0, crispy: 0, named_jiao: 1, soup: 1 }
+  },
+  {
+    id: 'guotie', name: '鍋貼', role: '圓形小麥皮・煎', cardClass: 'trap',
+    img: 'images/dumplings/image14.jpeg',
+    traits: { dough: 1, filled: 1, unleavened: 1, wheat_thin: 1, round_skin: 1, square_skin: 0, crispy: 1, named_jiao: 0, soup: 0 }
+  },
+  {
+    id: 'wonton', name: '雲吞', role: '方形超薄皮・粵式', cardClass: '',
+    img: 'images/dumplings/image8.jpeg',
+    traits: { dough: 1, filled: 1, unleavened: 1, wheat_thin: 1, round_skin: 0, square_skin: 1, crispy: 0, named_jiao: 0, soup: 1 }
+  },
+  {
+    id: 'bianshi', name: '扁食', role: '方形超薄皮・閩台', cardClass: '',
+    img: 'images/dumplings/image9.jpeg',
+    traits: { dough: 1, filled: 1, unleavened: 1, wheat_thin: 1, round_skin: 0, square_skin: 1, crispy: 0, named_jiao: 0, soup: 1 }
+  }
+];
+
+const TRAIT_DEFS = [
+  { id: 'filled',      label: '#包餡',       kind: 'evo'  },
+  { id: 'unleavened',  label: '#無發酵皮',   kind: 'evo'  },
+  { id: 'wheat_thin',  label: '#小麥薄皮',   kind: 'evo'  },
+  { id: 'round_skin',  label: '#圓形餃皮',   kind: 'evo'  },
+  { id: 'square_skin', label: '#方形雲皮',   kind: 'evo'  },
+  { id: 'crispy',      label: '#煎烤酥脆',   kind: 'trap' },
+  { id: 'named_jiao',  label: '#名字有餃',   kind: 'trap' },
+  { id: 'soup',        label: '#湯水煮',     kind: 'trap' }
+];
+
+/* ==================== 2. SCALING & NAVIGATION ==================== */
+const slides = Array.from(document.querySelectorAll('.slide'));
+let curIdx = 0;
+let isDragging = false;
+
+function resizeDeck() {
+  const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  document.documentElement.style.setProperty('--deck-scale', s);
+}
+window.addEventListener('resize', resizeDeck);
+resizeDeck();
+
+function go(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  slides[curIdx].classList.remove('is-active');
+  curIdx = idx;
+  slides[curIdx].classList.add('is-active');
+  document.getElementById('navCounter').textContent = `${curIdx + 1}/${slides.length}`;
+  document.querySelectorAll('.nav-btn[data-go]').forEach(b => {
+    b.classList.toggle('is-cur', Number(b.dataset.go) === curIdx);
+  });
+}
+function next() { go(curIdx + 1); }
+function prev() { go(curIdx - 1); }
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') next();
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev();
+  else if (e.key === 'n' || e.key === 'N') document.getElementById('navDock').classList.toggle('pinned');
+});
+
+let lastWheel = 0;
+window.addEventListener('wheel', e => {
+  if (isDragging) return;
+  const now = Date.now();
+  if (now - lastWheel < 450) return;
+  if (e.deltaY > 18) { next(); lastWheel = now; }
+  else if (e.deltaY < -18) { prev(); lastWheel = now; }
+}, { passive: true });
+
+let touchStartX = 0, touchStartY = 0;
+window.addEventListener('touchstart', e => {
+  if (isDragging || e.target.closest('.drag-chip, .mini-item, .leaf-drop-slot, .node-drop-zone')) return;
+  touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY;
+}, { passive: true });
+window.addEventListener('touchend', e => {
+  if (isDragging || !touchStartX) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  touchStartX = 0;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (dx < 0) next(); else prev();
+  }
+}, { passive: true });
+
+const navDock = document.getElementById('navDock');
+const navHotzone = document.getElementById('navHotzone');
+let navTimer = null;
+function showNav() {
+  navDock.classList.add('visible');
+  clearTimeout(navTimer);
+  navTimer = setTimeout(() => navDock.classList.remove('visible'), 3000);
+}
+navHotzone.addEventListener('mouseenter', showNav);
+navHotzone.addEventListener('click', showNav);
+navDock.addEventListener('mouseenter', () => { clearTimeout(navTimer); navDock.classList.add('visible'); });
+navDock.addEventListener('mouseleave', () => { clearTimeout(navTimer); navTimer = setTimeout(() => navDock.classList.remove('visible'), 3000); });
+
+/* ==================== 3. STATIC SLIDES ==================== */
+function initStaticSlides() {
+  document.getElementById('coverGrid').innerHTML = FOODS.map(f => `
+    <div class="food-hero-card ${f.cardClass}">
+      <img src="${f.img}" alt="${f.name}">
+      <div class="food-name">${f.name}</div>
+      <div class="food-role">${f.role}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('matrixHead').innerHTML = `
+    <tr>
+      <th class="corner-th">特徵 ＼ 麵點</th>
+      ${FOODS.map(f => `
+        <th>
+          <div class="food-th-box">
+            <img src="${f.img}" alt="${f.name}">
+            <div class="food-th-name">${f.name}</div>
+          </div>
+        </th>
+      `).join('')}
+    </tr>
+  `;
+
+  const matrixRows = [
+    { key: 'dough',       label: '#澱粉麵點',   trap: false },
+    { key: 'filled',      label: '#包餡',       trap: false },
+    { key: 'unleavened',  label: '#無發酵皮',   trap: false },
+    { key: 'wheat_thin',  label: '#小麥薄皮',   trap: false },
+    { key: 'square_skin', label: '#方形雲皮',   trap: false },
+    { key: 'crispy',      label: '#煎烤(趨同)', trap: true  },
+    { key: 'named_jiao',  label: '#名字有餃',   trap: true  }
+  ];
+  document.getElementById('matrixBody').innerHTML = matrixRows.map(r => `
+    <tr>
+      <th class="row-th ${r.trap ? 'trap-th' : ''}">${r.label}</th>
+      ${FOODS.map(f => {
+        const v = f.traits[r.key];
+        const cls = v ? (r.trap ? 'val-w' : 'val-1') : 'val-0';
+        return `<td><span class="${cls}">${v}</span></td>`;
+      }).join('')}
+    </tr>
+  `).join('');
+
+  document.querySelectorAll('#matrixTable th.row-th').forEach(th => {
+    th.addEventListener('click', () => {
+      const tr = th.closest('tr');
+      const already = tr.classList.contains('row-active');
+      document.querySelectorAll('#matrixTable tr.row-active').forEach(el => el.classList.remove('row-active'));
+      if (!already) tr.classList.add('row-active');
+    });
+  });
+
+  document.querySelectorAll('.blur-ans').forEach(el => {
+    el.addEventListener('click', () => el.classList.toggle('revealed'));
+  });
+}
+
+function toggleSlideBlur(btn) {
+  const items = btn.closest('.slide').querySelectorAll('.blur-ans');
+  const allRevealed = Array.from(items).every(el => el.classList.contains('revealed'));
+  items.forEach(el => el.classList.toggle('revealed', !allRevealed));
+}
+
+/* ==================== 4. SLIDE 3: DRAG TREE BUILDER ==================== */
+let stepSlots = [null, null, null, null, null];
+
+function renderTraitPools() {
+  const evoPool = document.getElementById('evoPool');
+  const trapPool = document.getElementById('trapPool');
+  evoPool.innerHTML = ''; trapPool.innerHTML = '';
+
+  TRAIT_DEFS.forEach(t => {
+    const used = stepSlots.includes(t.id);
+    const chip = document.createElement('div');
+    chip.className = `drag-chip ${t.kind} ${used ? 'used' : ''}`;
+    chip.textContent = t.label;
+
+    chip.addEventListener('click', () => {
+      if (stepSlots.includes(t.id)) return;
+      const empty = stepSlots.indexOf(null);
+      if (empty !== -1) { stepSlots[empty] = t.id; updateLabA(); }
+    });
+
+    attachPointerDrag(chip, {
+      dropSelector: '.step-slot',
+      onDrop: target => {
+        const idx = Number(target.dataset.slot);
+        const prev = stepSlots.indexOf(t.id);
+        if (prev !== -1) stepSlots[prev] = stepSlots[idx];
+        stepSlots[idx] = t.id;
+        updateLabA();
+      }
+    });
+    (t.kind === 'evo' ? evoPool : trapPool).appendChild(chip);
+  });
+}
+
+function renderStepSlots() {
+  document.getElementById('stepSlots').innerHTML = stepSlots.map((tid, idx) => {
+    const def = TRAIT_DEFS.find(t => t.id === tid);
+    const cls = def ? (def.kind === 'evo' ? 'filled-evo' : 'filled-trap') : '';
+    return `
+      <div class="step-slot ${cls}" data-slot="${idx}">
+        <div class="slot-num">${idx + 1}</div>
+        ${def
+          ? `<div class="slot-val" style="color:${def.kind==='evo'?'var(--teal)':'var(--coral)'};">${def.label}</div>
+             <button class="slot-remove" onclick="removeSlot(${idx})">×</button>`
+          : `<div class="slot-val" style="color:var(--ink-3); font-size:21px;">拖曳至此</div>`
+        }
+      </div>
+    `;
+  }).join('');
+}
+
+function removeSlot(idx) { stepSlots[idx] = null; updateLabA(); }
+
+function applyPreset(mode) {
+  if (mode === 'evolution') stepSlots = ['filled', 'unleavened', 'wheat_thin', 'square_skin', null];
+  else if (mode === 'traditional') stepSlots = ['crispy', 'named_jiao', 'soup', null, null];
+  else stepSlots = [null, null, null, null, null];
+  updateLabA();
+}
+
+function buildPartitionTree(members, activeTraits, depth) {
+  if (depth >= activeTraits.length || members.length <= 1) return { type: 'leafGroup', members };
+  const tid = activeTraits[depth];
+  const has = members.filter(f => f.traits[tid] === 1);
+  const lacks = members.filter(f => f.traits[tid] === 0);
+  if (has.length === 0 || lacks.length === 0) return buildPartitionTree(members, activeTraits, depth + 1);
+  return {
+    type: 'split', traitId: tid, traitDef: TRAIT_DEFS.find(t => t.id === tid),
+    left: buildPartitionTree(lacks, activeTraits, depth + 1),
+    right: buildPartitionTree(has, activeTraits, depth + 1)
+  };
+}
+
+function renderDynamicTree() {
+  const box = document.getElementById('dynamicTreeBox');
+  const activeTraits = stepSlots.filter(Boolean);
+  const rootNode = buildPartitionTree(FOODS, activeTraits, 0);
+
+  const W = 1440, H = 580, padX = 94;
+  let cursor = 0;
+  const xStep = (W - padX * 2) / (FOODS.length - 1);
+
+  function getDepth(n) { return n.type === 'leafGroup' ? 0 : 1 + Math.max(getDepth(n.left), getDepth(n.right)); }
+  const maxD = getDepth(rootNode);
+
+  function layout(node, level) {
+    if (node.type === 'leafGroup') {
+      const startX = padX + cursor * xStep;
+      const endX = padX + (cursor + node.members.length - 1) * xStep;
+      node.items = node.members.map((f, i) => ({ f, x: padX + (cursor + i) * xStep }));
+      cursor += node.members.length;
+      node.x = (startX + endX) / 2;
+      node.y = H - 150;
+      return;
+    }
+    layout(node.left, level + 1);
+    layout(node.right, level + 1);
+    node.x = (node.left.x + node.right.x) / 2;
+    const stepY = 300 / Math.max(1, maxD);
+    node.y = 88 + level * stepY;
+  }
+  layout(rootNode, 0);
+
+  let edgesSvg = '', badgesSvg = '', leavesSvg = '';
+
+  function draw(node) {
+    if (node.type === 'leafGroup') {
+      if (node.items.length > 1) {
+        edgesSvg += `<line x1="${node.items[0].x}" y1="${node.y}" x2="${node.items[node.items.length-1].x}" y2="${node.y}" stroke="#78716C" stroke-width="5" stroke-linecap="round"/>`;
+      }
+      node.items.forEach(({ f, x }) => {
+        edgesSvg += `<line x1="${x}" y1="${node.y}" x2="${x}" y2="${H - 130}" stroke="#78716C" stroke-width="5"/>`;
+        const col = f.id === 'mantou' ? '#6D28D9' : (f.cardClass === 'trap' ? '#D92D42' : (f.cardClass === 'ferment' ? '#B86E08' : '#1B6B5A'));
+        leavesSvg += `
+          <g transform="translate(${x - 68}, ${H - 130})">
+            <rect width="136" height="118" rx="16" fill="#fff" stroke="${col}" stroke-width="3.5"/>
+            <clipPath id="clip_${f.id}"><rect x="10" y="8" width="116" height="74" rx="10"/></clipPath>
+            <image href="${f.img}" x="10" y="8" width="116" height="74" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip_${f.id})"/>
+            <text x="68" y="108" text-anchor="middle" font-size="24" font-weight="900" fill="#1C1917">${f.name}</text>
+          </g>
+        `;
+      });
+      return;
+    }
+
+    const colR = node.traitDef.kind === 'evo' ? '#1B6B5A' : '#D92D42';
+    edgesSvg += `
+      <path d="M ${node.x} ${node.y} L ${node.left.x} ${node.y} L ${node.left.x} ${node.left.y}" fill="none" stroke="#78716C" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M ${node.x} ${node.y} L ${node.right.x} ${node.y} L ${node.right.x} ${node.right.y}" fill="none" stroke="${colR}" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="${node.x}" cy="${node.y}" r="7.5" fill="#1C1917"/>
+    `;
+    const midX = (node.x + node.right.x) / 2;
+    const pillW = Math.max(112, node.traitDef.label.length * 22 + 24);
+    badgesSvg += `
+      <g transform="translate(${midX - pillW/2}, ${node.y - 38})">
+        <rect width="${pillW}" height="32" rx="16" fill="${colR}"/>
+        <text x="${pillW/2}" y="23" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">${node.traitDef.label}</text>
+      </g>
+    `;
+    draw(node.left); draw(node.right);
+  }
+
+  edgesSvg += `<line x1="${rootNode.x}" y1="36" x2="${rootNode.x}" y2="${rootNode.y}" stroke="#1C1917" stroke-width="6"/>`;
+  badgesSvg += `
+    <g transform="translate(${rootNode.x - 102}, 4)">
+      <rect width="204" height="32" rx="16" fill="#57534E"/>
+      <text x="102" y="23" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">祖徵：#澱粉麵點</text>
+    </g>
+  `;
+  draw(rootNode);
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${edgesSvg}${leavesSvg}${badgesSvg}</svg>`;
+
+  const diag = document.getElementById('diagBar');
+  const hasTrap = activeTraits.some(id => TRAIT_DEFS.find(t => t.id === id).kind === 'trap');
+  const evoDone = activeTraits.includes('filled') && activeTraits.includes('unleavened') && activeTraits.includes('wheat_thin') && (activeTraits.includes('square_skin') || activeTraits.includes('round_skin'));
+
+  if (activeTraits.length === 0) {
+    diag.innerHTML = `<span class="diag-badge diag-idle">未分群</span>`;
+  } else if (activeTraits.includes('crispy')) {
+    diag.innerHTML = `<span class="diag-badge diag-err">❌ 烹調趨同（複系群）：鍋貼被拆離水餃！</span>`;
+  } else if (activeTraits.includes('named_jiao')) {
+    diag.innerHTML = `<span class="diag-badge diag-err">❌ 命名陷阱（複系群）：水晶餃與水餃不同皮！</span>`;
+  } else if (activeTraits.includes('soup')) {
+    diag.innerHTML = `<span class="diag-badge diag-warn">⚠️ 吃法趨同：混入水晶餃並拆散鍋貼！</span>`;
+  } else if (evoDone && !hasTrap) {
+    diag.innerHTML = `<span class="diag-badge diag-ok">✅ 麵皮同源單系群演化樹</span>`;
+  } else {
+    diag.innerHTML = `<span class="diag-badge diag-ok">🥟 共衍徵建構中</span>`;
+  }
+}
+
+function updateLabA() { renderTraitPools(); renderStepSlots(); renderDynamicTree(); }
+
+/* ==================== 5. SLIDE 4: ROTATABLE CLADOGRAM + NODE DROP ==================== */
+const TREE_TEMPLATE = {
+  id: 'root', trait: '#澱粉麵點', isRoot: true,
+  left: { leafId: 'mantou', slotLabel: '外群', color: '#6D28D9' },
+  right: {
+    id: 'clade_filled', trait: '#包餡',
+    left: {
+      id: 'clade_ferment', trait: '#發酵厚皮',
+      left:  { leafId: 'hujiaobing',  slotLabel: '烤酥皮', color: '#B86E08' },
+      right: { leafId: 'shuijianbao', slotLabel: '水煎包', color: '#B86E08' }
+    },
+    right: {
+      id: 'clade_unleavened', trait: '#無發酵皮',
+      left: { leafId: 'shuijingjiao', slotLabel: '木薯透明皮', color: '#D92D42' },
+      right: {
+        id: 'clade_wheat', trait: '#小麥薄皮',
+        left: {
+          id: 'clade_round', trait: '#圓形餃皮',
+          left:  { leafId: 'shuijiao', slotLabel: '水煮餃', color: '#1B6B5A' },
+          right: { leafId: 'guotie',   slotLabel: '油煎餃', color: '#1B6B5A' }
+        },
+        right: {
+          id: 'clade_square', trait: '#方形雲皮',
+          left:  { leafId: 'wonton',  slotLabel: '粵式雲吞', color: '#1D4ED8' },
+          right: { leafId: 'bianshi', slotLabel: '閩台扁食', color: '#1D4ED8' }
+        }
+      }
+    }
+  }
+};
+
+const EVO_NODES = {
+  root:             { title: '共同祖先（8 種麵點）',   anc: ['#澱粉麵點'], syn: ['—'], auto: ['饅頭：#純發酵無餡'] },
+  clade_filled:     { title: '包餡麵點支（7 種）',     anc: ['#澱粉麵點'], syn: ['#包餡'], auto: ['—'] },
+  clade_ferment:    { title: '發酵包餅支（胡椒餅・水煎包）', anc: ['#澱粉麵點', '#包餡'], syn: ['#發酵包餡皮'], auto: ['#貼爐烤', '#平底水煎'] },
+  clade_unleavened: { title: '無發酵薄皮支（5 種）',   anc: ['#澱粉麵點', '#包餡'], syn: ['#無發酵皮'], auto: ['水晶餃：#木薯透明皮'] },
+  clade_wheat:      { title: '小麥薄皮支（4 種）',     anc: ['#包餡', '#無發酵皮'], syn: ['#小麥薄皮'], auto: ['—'] },
+  clade_round:      { title: '圓形餃皮支（水餃・鍋貼）', anc: ['#無發酵皮', '#小麥薄皮'], syn: ['#圓形餃皮'], auto: ['水餃：#水煮', '鍋貼：#煎焦底'] },
+  clade_square:     { title: '方形雲皮支（雲吞・扁食）', anc: ['#無發酵皮', '#小麥薄皮'], syn: ['#方形超薄雲皮'], auto: ['雲吞：#鹼水皮', '扁食：#閩台薄皮'] }
+};
+
+let nodeFlipped = {};
+let leafAssignments = {};
+let nodeAssignments = {};
+let selectedEvoNode = 'clade_round';
+
+function clearItemFromTree(fid) {
+  Object.keys(leafAssignments).forEach(k => { if (leafAssignments[k] === fid) delete leafAssignments[k]; });
+  Object.keys(nodeAssignments).forEach(k => { if (nodeAssignments[k] === fid) delete nodeAssignments[k]; });
+}
+
+function autoFillS4() {
+  leafAssignments = {
+    mantou: 'mantou', hujiaobing: 'hujiaobing', shuijianbao: 'shuijianbao',
+    shuijingjiao: 'shuijingjiao', shuijiao: 'shuijiao', guotie: 'guotie',
+    wonton: 'wonton', bianshi: 'bianshi'
+  };
+  nodeAssignments = {};
+  renderS4();
+}
+function resetRotations() { nodeFlipped = {}; renderS4(); }
+function resetS4() { leafAssignments = {}; nodeAssignments = {}; nodeFlipped = {}; renderS4(); }
+function rotateNode(nodeId, ev) {
+  if (ev) ev.stopPropagation();
+  nodeFlipped[nodeId] = !nodeFlipped[nodeId];
+  selectedEvoNode = nodeId;
+  renderS4();
+}
+function selectEvoNode(id) { selectedEvoNode = id; renderS4(); }
+
+function isLeafCorrect(leafId, fid) {
+  if (!fid) return false;
+  if (fid === leafId) return true;
+  const pairs = [['hujiaobing','shuijianbao'], ['shuijiao','guotie'], ['wonton','bianshi']];
+  return pairs.some(p => p.includes(leafId) && p.includes(fid));
+}
+
+function renderS4() {
+  const tray = document.getElementById('s4Tray');
+  const placedIds = [...Object.values(leafAssignments), ...Object.values(nodeAssignments)];
+  tray.innerHTML = '';
+
+  FOODS.forEach(f => {
+    const el = document.createElement('div');
+    el.className = `mini-item ${placedIds.includes(f.id) ? 'placed' : ''}`;
+    el.innerHTML = `<img src="${f.img}" alt="${f.name}"><span>${f.name}</span>`;
+
+    el.addEventListener('click', () => {
+      if (placedIds.includes(f.id)) clearItemFromTree(f.id);
+      else leafAssignments[f.id] = f.id;
+      renderS4();
+    });
+
+    attachPointerDrag(el, {
+      dropSelector: '.leaf-drop-slot, .node-drop-zone',
+      onDrop: target => {
+        clearItemFromTree(f.id);
+        if (target.classList.contains('node-drop-zone')) {
+          const nid = target.dataset.node;
+          nodeAssignments[nid] = f.id;
+          selectedEvoNode = nid;
+        } else {
+          leafAssignments[target.dataset.leaf] = f.id;
+        }
+        renderS4();
+      }
+    });
+    tray.appendChild(el);
+  });
+
+  const W = 1220, H = 620;
+  const padX = 82, xStep = (W - padX * 2) / 7;
+  const leafTopY = 486;
+  let leafIdx = 0;
+  const internalNodes = [];
+  const leafNodes = [];
+
+  function layoutTree(node, depth) {
+    if (node.leafId) {
+      const x = padX + leafIdx * xStep;
+      leafIdx++;
+      const out = { ...node, x, y: leafTopY };
+      leafNodes.push(out);
+      return out;
+    }
+    const flipped = !!nodeFlipped[node.id];
+    const first = flipped ? node.right : node.left;
+    const second = flipped ? node.left : node.right;
+    const c1 = layoutTree(first, depth + 1);
+    const c2 = layoutTree(second, depth + 1);
+    const x = (c1.x + c2.x) / 2;
+    const y = 78 + depth * 78;
+    const out = { ...node, x, y, c1, c2, flipped };
+    internalNodes.push(out);
+    return out;
+  }
+
+  const rootLayout = layoutTree(TREE_TEMPLATE, 0);
+  let edgesSvg = '', labelsSvg = '';
+
+  edgesSvg += `<line x1="${rootLayout.x}" y1="34" x2="${rootLayout.x}" y2="${rootLayout.y}" stroke="#1C1917" stroke-width="6"/>`;
+  labelsSvg += `
+    <g transform="translate(${rootLayout.x - 86}, 4)">
+      <rect width="172" height="30" rx="15" fill="#57534E"/>
+      <text x="86" y="21" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">#澱粉麵點</text>
+    </g>
+  `;
+
+  function drawEdges(n) {
+    if (n.leafId) return;
+    [n.c1, n.c2].forEach(ch => {
+      const col = ch.leafId ? (ch.color || '#1B6B5A') : '#1B6B5A';
+      edgesSvg += `<path d="M ${n.x} ${n.y} L ${ch.x} ${n.y} L ${ch.x} ${ch.y}" fill="none" stroke="${col}" stroke-width="5.5" stroke-linejoin="round"/>`;
+      if (!ch.leafId && ch.trait) {
+        const w = Math.max(92, ch.trait.length * 20 + 20);
+        const midY = (n.y + ch.y) / 2;
+        labelsSvg += `
+          <g transform="translate(${ch.x - w/2}, ${midY - 14})">
+            <rect width="${w}" height="28" rx="14" fill="#1B6B5A"/>
+            <text x="${w/2}" y="20" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">${ch.trait}</text>
+          </g>
+        `;
+      }
+      drawEdges(ch);
+    });
+  }
+  drawEdges(rootLayout);
+
+  const ws = document.getElementById('s4Workspace');
+  ws.innerHTML = `
+    <div class="tree-interactive-wrap">
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${edgesSvg}${labelsSvg}</svg>
+      ${internalNodes.map(n => {
+        const fid = nodeAssignments[n.id];
+        const food = fid ? FOODS.find(x => x.id === fid) : null;
+        return `
+          <div class="node-anchor" style="left:${(n.x/W)*100}%; top:${(n.y/H)*100}%;">
+            <div class="node-drop-zone ${selectedEvoNode===n.id?'is-selected':''} ${food?'has-item':''}"
+                 data-node="${n.id}" onclick="selectEvoNode('${n.id}')">
+              ${food ? `<img src="${food.img}" alt="${food.name}">` : ''}
+            </div>
+            <button class="node-rot-btn ${n.flipped?'flipped':''}" title="旋轉此節點" onclick="rotateNode('${n.id}', event)">↻</button>
+          </div>
+        `;
+      }).join('')}
+      ${leafNodes.map(l => {
+        const fid = leafAssignments[l.leafId];
+        const food = fid ? FOODS.find(x => x.id === fid) : null;
+        const ok = isLeafCorrect(l.leafId, fid);
+        const cls = !food ? '' : (ok ? 'filled-ok' : 'filled-bad');
+        return `
+          <div class="leaf-drop-slot ${cls}" data-leaf="${l.leafId}" style="left:${(l.x/W)*100}%; top:${(leafTopY/H)*100}%;">
+            ${food
+              ? `<img src="${food.img}" alt="${food.name}"><div class="leaf-slot-name">${food.name}</div>`
+              : `<div class="leaf-slot-hint">${l.slotLabel}</div>`
+            }
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  ws.querySelectorAll('.leaf-drop-slot').forEach(slotEl => {
+    const lid = slotEl.dataset.leaf;
+    const fid = leafAssignments[lid];
+    if (!fid) return;
+    slotEl.style.cursor = 'grab';
+    attachPointerDrag(slotEl, {
+      dropSelector: '.leaf-drop-slot, .node-drop-zone',
+      onDrop: target => {
+        if (target.classList.contains('node-drop-zone')) {
+          const nid = target.dataset.node;
+          delete leafAssignments[lid];
+          nodeAssignments[nid] = fid;
+          selectedEvoNode = nid;
+        } else {
+          const toLid = target.dataset.leaf;
+          if (toLid !== lid) {
+            const existing = leafAssignments[toLid];
+            leafAssignments[toLid] = fid;
+            if (existing) leafAssignments[lid] = existing; else delete leafAssignments[lid];
+          }
+        }
+        renderS4();
+      }
+    });
+  });
+
+  ws.querySelectorAll('.node-drop-zone.has-item').forEach(nodeEl => {
+    const nid = nodeEl.dataset.node;
+    const fid = nodeAssignments[nid];
+    if (!fid) return;
+    attachPointerDrag(nodeEl, {
+      dropSelector: '.leaf-drop-slot, .node-drop-zone',
+      onDrop: target => {
+        if (target.classList.contains('node-drop-zone')) {
+          const toNid = target.dataset.node;
+          if (toNid !== nid) {
+            const existing = nodeAssignments[toNid];
+            nodeAssignments[toNid] = fid;
+            if (existing) nodeAssignments[nid] = existing; else delete nodeAssignments[nid];
+          }
+          selectedEvoNode = toNid;
+        } else {
+          delete nodeAssignments[nid];
+          leafAssignments[target.dataset.leaf] = fid;
+        }
+        renderS4();
+      }
+    });
+  });
+
+  const info = EVO_NODES[selectedEvoNode];
+  const onNodeFid = nodeAssignments[selectedEvoNode];
+  const onNodeFood = onNodeFid ? FOODS.find(x => x.id === onNodeFid) : null;
+  document.getElementById('s4Inspector').innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <div class="pool-lbl" style="font-size:24px; color:var(--blue); margin:0;">${info.title}</div>
+      <button class="action-btn" style="padding:6px 12px; font-size:20px;" onclick="rotateNode('${selectedEvoNode}')">↻ 旋轉</button>
+    </div>
+    <div class="insp-card anc">
+      <div class="insp-lbl" style="color:var(--ink-2);">祖徵</div>
+      <div class="insp-val">${info.anc.map(x => `<span class="tag-pill tag-anc">${x}</span>`).join('')}</div>
+    </div>
+    <div class="insp-card syn">
+      <div class="insp-lbl" style="color:var(--teal);">共衍徵</div>
+      <div class="insp-val">${info.syn.map(x => `<span class="tag-pill tag-syn">${x}</span>`).join('')}</div>
+    </div>
+    <div class="insp-card auto">
+      <div class="insp-lbl" style="color:var(--purple);">獨衍徵</div>
+      <div class="insp-val">${info.auto.map(x => `<span class="tag-pill tag-auto">${x}</span>`).join('')}</div>
+    </div>
+    ${onNodeFood ? `
+      <div class="insp-card node">
+        <div class="insp-lbl" style="color:var(--amber);">節點上放置</div>
+        <div class="insp-val" style="align-items:center;">
+          <span class="tag-pill tag-node">${onNodeFood.name}（原型祖先）</span>
+          <button class="action-btn" style="padding:4px 10px; font-size:18px;" onclick="delete nodeAssignments['${selectedEvoNode}']; renderS4();">移出</button>
+        </div>
+      </div>` : ''}
+  `;
+}
+
+/* ==================== 6. UNIVERSAL POINTER DRAG ==================== */
+function attachPointerDrag(el, { dropSelector, onDrop }) {
+  el.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const startX = e.clientX, startY = e.clientY;
+    let moved = false, ghost = null, activeTarget = null;
+
+    function onMove(ev) {
+      if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
+      if (!moved) {
+        moved = true; isDragging = true;
+        ghost = el.cloneNode(true);
+        ghost.classList.add('drag-ghost');
+        ghost.style.width = `${el.getBoundingClientRect().width}px`;
+        document.body.appendChild(ghost);
+      }
+      ghost.style.left = `${ev.clientX}px`; ghost.style.top = `${ev.clientY}px`;
+      ghost.style.display = 'none';
+      const below = document.elementFromPoint(ev.clientX, ev.clientY);
+      ghost.style.display = '';
+      const target = below ? below.closest(dropSelector) : null;
+      if (activeTarget && activeTarget !== target) activeTarget.classList.remove('drop-hover');
+      activeTarget = target;
+      if (activeTarget) activeTarget.classList.add('drop-hover');
+    }
+
+    function onUp() {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      if (ghost) ghost.remove();
+      if (activeTarget) { activeTarget.classList.remove('drop-hover'); onDrop(activeTarget); }
+      setTimeout(() => { isDragging = false; }, 50);
+    }
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  });
+}
+
+/* ==================== BOOTSTRAP ==================== */
+initStaticSlides();
+updateLabA();
+renderS4();
+go(0);
+</script>
+</body>
+</html>

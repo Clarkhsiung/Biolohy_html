@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>寶可夢演化樹互動教學｜分類與演化樹的建構差異</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=JetBrains+Mono:wght@600;800&family=Noto+Sans+TC:wght@600;700;900&display=swap">
+<style>
+  :root {
+    --canvas: #F6FAF7;
+    --card: #FFFFFF;
+    --ink: #141E28;
+    --ink-2: #4A5A6A;
+    --ink-3: #7A8A9A;
+    --line: rgba(20, 30, 40, .14);
+    --line-strong: rgba(20, 30, 40, .26);
+    --teal: #1B6B5A;
+    --teal-soft: rgba(27, 107, 90, .12);
+    --blue: #1D4ED8;
+    --blue-soft: rgba(29, 78, 216, .12);
+    --coral: #D92D42;
+    --coral-soft: rgba(217, 45, 66, .12);
+    --amber: #B86E08;
+    --amber-soft: rgba(184, 110, 8, .15);
+    --purple: #6D28D9;
+    --purple-soft: rgba(109, 40, 217, .12);
+    --gray-soft: rgba(74, 90, 106, .14);
+    --font-sans: 'Inter', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100vw; height: 100vh; overflow: hidden;
+    background: #0F151C; display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-sans); color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 16:9 Fixed 1920x1080 Canvas */
+  .deck {
+    position: relative; width: 1920px; height: 1080px; flex: none;
+    overflow: hidden; background: var(--canvas);
+    transform: scale(var(--deck-scale, 1)); transform-origin: center center;
+    box-shadow: 0 28px 90px rgba(0, 0, 0, .55);
+  }
+
+  .slide {
+    position: absolute; inset: 0;
+    padding: 24px 52px 60px;
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none; z-index: 1;
+    transition: opacity .22s ease;
+  }
+  .slide.is-active { opacity: 1; pointer-events: auto; z-index: 3; }
+
+  /* Header */
+  .s-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-bottom: 10px; border-bottom: 4px solid var(--line);
+    margin-bottom: 18px; flex: none; gap: 20px;
+  }
+  .s-title {
+    font-size: 92px; font-weight: 900; line-height: 1.04; margin: 0;
+    letter-spacing: -.02em; color: var(--ink); white-space: nowrap;
+  }
+  .s-title.hero { font-size: 112px; }
+  .s-title-zh {
+    font-size: 46px; font-weight: 800; color: var(--ink-2); margin-left: 20px;
+  }
+  .s-num {
+    font-family: var(--font-mono); font-size: 34px; font-weight: 800;
+    color: var(--ink-3); flex: none;
+  }
+
+  .s-body {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    min-height: 0; height: 100%;
+  }
+
+  /* Slide 1: Cover 4x2 Grid */
+  .cover-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 20px; height: 100%; min-height: 0; width: 100%;
+  }
+  .poke-hero-card {
+    background: var(--card); border: 4px solid var(--line); border-radius: 24px;
+    padding: 16px 14px; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; gap: 8px; min-width: 0;
+    box-shadow: 0 8px 24px rgba(20,30,40,.06); position: relative;
+  }
+  .poke-hero-card.outgroup { border-color: var(--purple); background: #FAF5FF; }
+  .poke-hero-card.fossil   { border-color: var(--amber);  background: #FFFBEB; }
+  .poke-hero-card.mammal   { border-color: var(--blue);   background: #EFF6FF; }
+  .poke-hero-card img {
+    width: 190px; height: 190px; object-fit: contain; flex: none;
+    filter: drop-shadow(0 6px 12px rgba(20,30,40,.14));
+  }
+  .poke-info { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .poke-name { font-size: 42px; font-weight: 900; color: var(--ink); line-height: 1.1; }
+  .poke-role {
+    font-size: 26px; font-weight: 900; padding: 5px 14px;
+    border-radius: 999px; background: var(--teal-soft); color: var(--teal);
+    white-space: nowrap;
+  }
+  .poke-hero-card.outgroup .poke-role { background: var(--purple-soft); color: var(--purple); }
+  .poke-hero-card.fossil   .poke-role { background: var(--amber-soft);  color: var(--amber); }
+  .poke-hero-card.mammal   .poke-role { background: var(--blue-soft);   color: var(--blue); }
+
+  /* Slide 2: 8-Row Matrix */
+  .trait-table {
+    width: 100%; border-collapse: collapse; background: #fff;
+    border-radius: 20px; overflow: hidden; box-shadow: 0 8px 26px rgba(20,30,40,.08);
+  }
+  .trait-table th, .trait-table td {
+    padding: 9px 8px; text-align: center; font-size: 32px; font-weight: 800;
+    border-bottom: 2px solid var(--line);
+  }
+  .trait-table th {
+    background: var(--teal); color: #fff; font-size: 28px; font-weight: 900;
+    cursor: pointer; white-space: nowrap; transition: background .15s;
+  }
+  .trait-table th:hover { background: #145346; }
+  .trait-table th.col-active { background: var(--amber); }
+  .trait-table td.col-active { background: rgba(184, 110, 8, .12); }
+  .trait-table td.name-cell {
+    display: flex; align-items: center; gap: 12px; justify-content: flex-start;
+    padding-left: 16px; font-size: 34px; font-weight: 900; white-space: nowrap;
+  }
+  .trait-table td.name-cell img { width: 56px; height: 56px; object-fit: contain; flex: none; }
+  .val-1 {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--teal-soft); color: var(--teal); font-weight: 900;
+  }
+  .val-0 {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(20,30,40,.05); color: var(--ink-3); font-weight: 800;
+  }
+  .val-w {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 46px; height: 46px; border-radius: 50%;
+    background: var(--coral-soft); color: var(--coral); font-weight: 900;
+  }
+  .tag-pill {
+    display: inline-block; padding: 5px 12px; border-radius: 10px;
+    font-size: 26px; font-weight: 900; white-space: nowrap;
+  }
+  .tag-auto   { background: var(--purple-soft); color: var(--purple); }
+  .tag-syn    { background: var(--teal-soft); color: var(--teal); }
+  .tag-anc    { background: var(--gray-soft); color: var(--ink-2); }
+  .tag-trap   { background: var(--coral-soft); color: var(--coral); }
+  .tag-fossil { background: var(--amber-soft); color: var(--amber); }
+
+  /* Slide 3: Drag Lab A */
+  .lab-grid {
+    display: grid; grid-template-columns: 370px 1fr; gap: 20px;
+    height: 100%; min-height: 0;
+  }
+  .panel {
+    background: #fff; border: 3px solid var(--line); border-radius: 22px;
+    padding: 14px 16px; display: flex; flex-direction: column; min-height: 0;
+    box-shadow: 0 8px 24px rgba(20,30,40,.06); overflow: hidden;
+  }
+  .pool-lbl { font-size: 23px; font-weight: 900; margin: 2px 0 6px; flex: none; }
+  .trait-pool { display: flex; flex-direction: column; gap: 7px; }
+  .drag-chip {
+    display: flex; align-items: center; justify-content: center;
+    padding: 8px 12px; border-radius: 12px; font-size: 26px; font-weight: 900;
+    cursor: grab; touch-action: none; border: 3px solid transparent;
+    transition: transform .14s, opacity .14s;
+  }
+  .drag-chip:active { cursor: grabbing; }
+  .drag-chip.evo  { background: #ECFDF5; border-color: var(--teal); color: var(--teal); }
+  .drag-chip.trap { background: #FFF1F2; border-color: var(--coral); color: var(--coral); }
+  .drag-chip.used { opacity: .34; filter: grayscale(.4); }
+
+  .drag-ghost {
+    position: fixed; pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%) scale(1.06);
+    box-shadow: 0 18px 40px rgba(20,30,40,.28); border-radius: 16px; opacity: .96;
+  }
+
+  .builder-right { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+  .slots-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; flex: none; }
+  .step-slot {
+    background: #F8FAFC; border: 4px dashed var(--line-strong); border-radius: 16px;
+    padding: 8px 10px; min-height: 86px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; position: relative; transition: all .15s;
+  }
+  .step-slot.drop-hover  { border-color: var(--blue); background: var(--blue-soft); transform: scale(1.03); }
+  .step-slot.filled-evo  { border-style: solid; border-color: var(--teal); background: #ECFDF5; }
+  .step-slot.filled-trap { border-style: solid; border-color: var(--coral); background: #FFF1F2; }
+  .slot-num { font-family: var(--font-mono); font-size: 18px; font-weight: 800; color: var(--ink-3); }
+  .slot-val { font-size: 26px; font-weight: 900; line-height: 1.15; white-space: nowrap; }
+  .slot-remove {
+    position: absolute; top: 5px; right: 6px; width: 26px; height: 26px;
+    border-radius: 50%; border: none; background: rgba(20,30,40,.12);
+    color: var(--ink); font-size: 18px; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .slot-remove:hover { background: var(--coral); color: #fff; }
+
+  .tree-stage {
+    flex: 1; background: #fff; border: 3px solid var(--line); border-radius: 22px;
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  .tree-svg-box { flex: 1; width: 100%; min-height: 0; }
+  .tree-svg-box svg { width: 100%; height: 100%; display: block; }
+
+  .diag-bar {
+    flex: none; padding: 10px 20px; border-top: 3px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+    background: #F8FAFC; min-height: 62px;
+  }
+  .diag-badge {
+    padding: 6px 18px; border-radius: 999px; font-size: 27px; font-weight: 900;
+    white-space: nowrap;
+  }
+  .diag-ok   { background: var(--teal); color: #fff; }
+  .diag-warn { background: var(--amber); color: #fff; }
+  .diag-err  { background: var(--coral); color: #fff; }
+  .diag-idle { background: var(--gray-soft); color: var(--ink-2); }
+
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .action-btn {
+    border: 3px solid var(--ink); background: #fff; color: var(--ink);
+    padding: 8px 14px; border-radius: 12px; font-size: 23px; font-weight: 900;
+    cursor: pointer; transition: all .15s; font-family: var(--font-sans); white-space: nowrap;
+  }
+  .action-btn:hover { background: var(--ink); color: #fff; }
+  .action-btn.primary { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .action-btn.danger  { background: var(--coral); border-color: var(--coral); color: #fff; }
+  .action-btn.active  { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  /* Slide 4: Interactive Cladogram (Node Drop + Rotation) */
+  .s4-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; flex: none; gap: 12px;
+  }
+  .s4-poke-tray {
+    display: flex; gap: 7px; background: #fff; border: 3px solid var(--line);
+    border-radius: 16px; padding: 6px 10px; align-items: center; flex-wrap: nowrap;
+  }
+  .mini-poke {
+    display: flex; align-items: center; gap: 5px; padding: 5px 9px;
+    border-radius: 12px; border: 3px solid var(--line-strong); background: #F8FAFC;
+    cursor: grab; touch-action: none; font-size: 20px; font-weight: 900;
+    white-space: nowrap; transition: transform .14s;
+  }
+  .mini-poke:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .mini-poke img { width: 34px; height: 34px; object-fit: contain; flex: none; }
+  .mini-poke.placed { opacity: .36; }
+
+  .s4-stage {
+    flex: 1; min-height: 0; display: grid; grid-template-columns: 1.48fr 0.52fr; gap: 18px;
+    overflow: hidden;
+  }
+  .tree-interactive-wrap {
+    position: relative; width: 100%; height: 100%;
+    background: #fff; border: 3px solid var(--line); border-radius: 22px;
+    box-shadow: 0 8px 24px rgba(20,30,40,.06); overflow: hidden;
+  }
+  .tree-interactive-wrap svg {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  .node-anchor {
+    position: absolute; transform: translate(-50%, -50%);
+    display: flex; align-items: center; gap: 5px; z-index: 6;
+  }
+  .node-drop-zone {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 4px solid var(--blue); background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: transform .14s, box-shadow .14s, background .14s;
+    position: relative;
+  }
+  .node-drop-zone.is-selected {
+    background: var(--blue); box-shadow: 0 0 0 6px rgba(29, 78, 216, .22);
+  }
+  .node-drop-zone.has-poke {
+    width: 66px; height: 66px; border-color: var(--amber); background: #FFFBEB;
+    box-shadow: 0 6px 16px rgba(184, 110, 8, .28);
+  }
+  .node-drop-zone.has-poke img {
+    width: 54px; height: 54px; object-fit: contain; pointer-events: none;
+  }
+  .node-drop-zone.drop-hover {
+    transform: scale(1.25); border-color: var(--amber); background: #FEF3C7;
+  }
+  .node-rot-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 2.5px solid var(--teal); background: #ECFDF5; color: var(--teal);
+    font-size: 20px; font-weight: 900; line-height: 1;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: transform .18s, background .14s, color .14s; padding: 0;
+  }
+  .node-rot-btn:hover { background: var(--teal); color: #fff; transform: rotate(90deg); }
+  .node-rot-btn.flipped { background: var(--amber); border-color: var(--amber); color: #fff; }
+
+  .leaf-drop-slot {
+    position: absolute; transform: translate(-50%, 0);
+    width: 11.4%; height: 19.5%;
+    border: 3.5px dashed var(--line-strong); border-radius: 14px;
+    background: #F8FAFC; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 4px 2px; z-index: 5; transition: border-color .15s, background .15s, transform .15s;
+  }
+  .leaf-drop-slot.drop-hover { border-color: var(--blue); background: var(--blue-soft); transform: translate(-50%, -4px) scale(1.04); }
+  .leaf-drop-slot.filled-ok  { border-style: solid; border-color: var(--teal); background: #ECFDF5; }
+  .leaf-drop-slot.filled-bad { border-style: solid; border-color: var(--coral); background: #FFF1F2; }
+  .leaf-drop-slot img { width: 60px; height: 60px; object-fit: contain; pointer-events: none; }
+  .leaf-slot-name { font-size: 20px; font-weight: 900; white-space: nowrap; color: var(--ink); }
+  .leaf-slot-hint { font-size: 19px; font-weight: 900; color: var(--ink-3); }
+
+  .inspector-panel {
+    background: #fff; border: 3px solid var(--line); border-radius: 22px;
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 8px 24px rgba(20,30,40,.06); min-height: 0; overflow: hidden;
+  }
+  .insp-card {
+    border-radius: 14px; padding: 12px 14px; border-left: 8px solid var(--teal);
+    background: #F8FAFC;
+  }
+  .insp-card.anc    { border-left-color: var(--ink-2); }
+  .insp-card.syn    { border-left-color: var(--teal); background: #ECFDF5; }
+  .insp-card.auto   { border-left-color: var(--purple); background: #FAF5FF; }
+  .insp-card.fossil { border-left-color: var(--amber); background: #FFFBEB; }
+  .insp-card.warn   { border-left-color: var(--coral); background: #FFF1F2; }
+  .insp-lbl { font-size: 24px; font-weight: 900; margin-bottom: 6px; }
+  .insp-val { display: flex; flex-wrap: wrap; gap: 6px; }
+  .inspector-panel .tag-pill { font-size: 24px; padding: 5px 10px; }
+
+  /* Slide 5: Blur-Mask Table */
+  .ed-table {
+    width: 100%; border-collapse: collapse; background: #fff;
+    border-radius: 22px; overflow: hidden; box-shadow: 0 10px 30px rgba(20,30,40,.08);
+  }
+  .ed-table th {
+    padding: 20px 16px; font-size: 50px; font-weight: 900;
+    color: #fff; background: var(--teal);
+  }
+  .ed-table th:nth-child(2) { background: var(--coral); }
+  .ed-table th:nth-child(3) { background: var(--blue); }
+  .ed-table td {
+    padding: 26px 18px; border-bottom: 3px solid var(--line); vertical-align: middle;
+    font-size: 46px; font-weight: 800; line-height: 1.24;
+  }
+  .ed-table tr:last-child td { border-bottom: none; }
+  .ed-table.centered th, .ed-table.centered td { text-align: center; }
+
+  /* Signature Frosted Blur-Mask (2-2 Genetics Standard, no "點擊揭示" text) */
+  .blur-ans {
+    cursor: pointer; padding: 10px 22px; border-radius: 12px; display: inline-block;
+    background: rgba(20,30,40,.09); color: transparent; text-shadow: 0 0 18px rgba(20,30,40,.5);
+    transition: all .25s ease; user-select: none;
+  }
+  .blur-ans:hover:not(.revealed) { background: rgba(20,30,40,.14); }
+  .blur-ans.revealed { background: transparent; color: var(--teal, var(--forest, #1B6B5A)); text-shadow: none; }
+  .blur-ans * { transition: color .25s ease, text-shadow .25s ease; }
+  .blur-ans:not(.revealed) * {
+    color: transparent !important; background: transparent !important;
+    box-shadow: none !important; animation: none !important;
+    text-shadow: 0 0 18px rgba(20,30,40,.5) !important;
+  }
+
+  /* Auto-collapsing Navigation Dock */
+  .nav-hotzone { position: fixed; right: 0; bottom: 0; width: 120px; height: 90px; z-index: 90; }
+  .nav-dock {
+    position: fixed; right: 24px; bottom: 18px; z-index: 100;
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(20, 30, 40, .92); color: #fff;
+    padding: 10px 16px; border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .nav-dock.visible, .nav-dock.pinned { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .nav-btn {
+    border: none; background: rgba(255,255,255,.14); color: #fff;
+    padding: 8px 16px; border-radius: 999px; font-size: 24px; font-weight: 800;
+    cursor: pointer; font-family: var(--font-sans);
+  }
+  .nav-btn:hover { background: var(--teal); }
+  .nav-btn.is-cur { background: var(--amber); color: #fff; }
+  .nav-counter { font-family: var(--font-mono); font-size: 24px; font-weight: 800; padding: 0 8px; color: #CBD5E1; }
+</style>
+</head>
+<body>
+
+<div class="deck" id="deck">
+
+  <!-- ==================== SLIDE 1: COVER ==================== -->
+  <section class="slide is-active">
+    <div class="s-head">
+      <h1 class="s-title hero">寶可夢演化樹<span class="s-title-zh">分類・趨同・化石依據</span></h1>
+      <div class="s-num">01 / 05</div>
+    </div>
+    <div class="s-body">
+      <div class="cover-grid" id="coverGrid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 2: TRAIT MATRIX ==================== -->
+  <section class="slide">
+    <div class="s-head">
+      <h1 class="s-title">特徵矩陣<span class="s-title-zh">0 / 1 編碼</span></h1>
+      <div class="s-num">02 / 05</div>
+    </div>
+    <div class="s-body">
+      <table class="trait-table" id="matrixTable">
+        <thead>
+          <tr>
+            <th style="width: 21%; cursor: default;">寶可夢</th>
+            <th data-col="1">#細胞</th>
+            <th data-col="2">#多細胞</th>
+            <th data-col="3">#外骨骼觸角</th>
+            <th data-col="4">#四肢</th>
+            <th data-col="5">#尖爪</th>
+            <th data-col="6">#角質鱗甲</th>
+            <th data-col="7">#羽毛</th>
+            <th data-col="8" style="background:var(--coral);">#翅膀(趨同)</th>
+          </tr>
+        </thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 3: DRAG LAB A ==================== -->
+  <section class="slide">
+    <div class="s-head">
+      <h1 class="s-title">拖曳建樹<span class="s-title-zh">改變特徵順序 → 樹型變化</span></h1>
+      <div class="s-num">03 / 05</div>
+    </div>
+    <div class="s-body">
+      <div class="lab-grid">
+        <div class="panel">
+          <div class="pool-lbl" style="color:var(--teal);">● 演化共衍徵</div>
+          <div class="trait-pool" id="evoPool"></div>
+
+          <div class="pool-lbl" style="color:var(--coral); margin-top: 10px;">▲ 分類／趨同特徵</div>
+          <div class="trait-pool" id="trapPool"></div>
+
+          <div style="margin-top:auto; padding-top:10px; border-top:2px solid var(--line);" class="btn-row">
+            <button class="action-btn danger" onclick="applyPreset('traditional')">傳統分類</button>
+            <button class="action-btn primary" onclick="applyPreset('evolution')">演化樹</button>
+            <button class="action-btn" onclick="applyPreset('clear')">清空</button>
+          </div>
+        </div>
+
+        <div class="builder-right">
+          <div class="slots-bar" id="stepSlots"></div>
+          <div class="tree-stage">
+            <div class="tree-svg-box" id="dynamicTreeBox"></div>
+            <div class="diag-bar" id="diagBar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 4: INTERACTIVE CLADOGRAM (NODE DROP + ROTATE) ==================== -->
+  <section class="slide">
+    <div class="s-head">
+      <h1 class="s-title">演化樹操作台<span class="s-title-zh">拖曳至末端或節點・點擊 ↻ 旋轉節點</span></h1>
+      <div class="s-num">04 / 05</div>
+    </div>
+    <div class="s-body" style="justify-content: flex-start;">
+      <div class="s4-top">
+        <div class="btn-row">
+          <button class="action-btn primary" onclick="autoFillS4()">填入</button>
+          <button class="action-btn" onclick="resetRotations()">重置旋轉</button>
+          <button class="action-btn" onclick="resetS4()">清空</button>
+        </div>
+        <div class="s4-poke-tray" id="s4Tray"></div>
+      </div>
+
+      <div class="s4-stage">
+        <div id="s4Workspace" style="height:100%; min-height:0;"></div>
+        <div class="inspector-panel" id="s4Inspector"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SLIDE 5: COMPARISON TABLE ==================== -->
+  <section class="slide">
+    <div class="s-head">
+      <h1 class="s-title">分類 vs. 演化樹<span class="s-title-zh">核心比較</span></h1>
+      <div class="s-num">05 / 05</div>
+    </div>
+    <div class="s-body" style="justify-content: space-between; gap: 24px;">
+      <table class="ed-table centered">
+        <thead>
+          <tr>
+            <th style="width: 24%;">項目</th>
+            <th style="width: 38%;">傳統分類</th>
+            <th style="width: 38%;">演化樹</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>分群依據</strong></td>
+            <td><span class="blur-ans">外觀相似／屬性</span></td>
+            <td><span class="blur-ans">共同祖先與<strong>共衍徵</strong></span></td>
+          </tr>
+          <tr>
+            <td><strong>翅膀（5 隻皆有）</strong></td>
+            <td><span class="blur-ans">昆蟲＋蝙蝠＋鳥類<br>混成<strong>複系群</strong></span></td>
+            <td><span class="blur-ans">三支獨立演化<br>（<strong>同功／趨同演化</strong>）</span></td>
+          </tr>
+          <tr>
+            <td><strong>🦴 化石依據</strong></td>
+            <td><span class="blur-ans">易切出並系群<br>（鳥類獨立於爬蟲外）</span></td>
+            <td><span class="blur-ans"><strong>爬地翅、始祖大鳥</strong><br>串起祖先與現生後代</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="action-btn primary" style="font-size:34px; padding:14px 30px;" onclick="toggleSlideBlur(this)">全部顯示 / 隱藏</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Auto-collapsing Navigation Dock -->
+<div class="nav-hotzone" id="navHotzone"></div>
+<div class="nav-dock" id="navDock">
+  <button class="nav-btn" onclick="prev()">◀</button>
+  <button class="nav-btn" data-go="0" onclick="go(0)">1</button>
+  <button class="nav-btn" data-go="1" onclick="go(1)">2</button>
+  <button class="nav-btn" data-go="2" onclick="go(2)">3</button>
+  <button class="nav-btn" data-go="3" onclick="go(3)">4</button>
+  <button class="nav-btn" data-go="4" onclick="go(4)">5</button>
+  <span class="nav-counter" id="navCounter">1/5</span>
+  <button class="nav-btn" onclick="next()">▶</button>
+</div>
+
+<script>
+/* ==================== 1. 8-POKEMON DATA ==================== */
+const POKEMON = [
+  {
+    id: 'reuniclus', name: '人造細胞卵', role: '外群（單細胞）', cardClass: 'outgroup', fossil: false,
+    img: 'images/pokemon/579Reuniclus.png',
+    traits: { cell: 1, animal: 0, insect: 0, limbs: 0, claws: 0, scales: 0, feathers: 0, wings: 0, fire: 0, grass: 0 },
+    correctClassBox: 'box_other'
+  },
+  {
+    id: 'slither_wing', name: '爬地翅', role: '🦴 化石昆蟲・有翅', cardClass: 'fossil', fossil: true,
+    img: 'images/pokemon/988Slither_Wing.png',
+    traits: { cell: 1, animal: 1, insect: 1, limbs: 0, claws: 0, scales: 0, feathers: 0, wings: 1, fire: 0, grass: 0 },
+    correctClassBox: 'box_fly'
+  },
+  {
+    id: 'volcarona', name: '火神蛾', role: '現代昆蟲・火＋翅', cardClass: '', fossil: false,
+    img: 'images/pokemon/637Volcarona.png',
+    traits: { cell: 1, animal: 1, insect: 1, limbs: 0, claws: 0, scales: 0, feathers: 0, wings: 1, fire: 1, grass: 0 },
+    correctClassBox: 'box_fly'
+  },
+  {
+    id: 'bulbasaur', name: '妙蛙種子', role: '四足・草', cardClass: '', fossil: false,
+    img: 'images/pokemon/001Bulbasaur.png',
+    traits: { cell: 1, animal: 1, insect: 0, limbs: 1, claws: 0, scales: 0, feathers: 0, wings: 0, fire: 0, grass: 1 },
+    correctClassBox: 'box_grass'
+  },
+  {
+    id: 'noivern', name: '音波龍', role: '哺乳(蝙蝠)・皮膜翼', cardClass: 'mammal', fossil: false,
+    img: 'images/pokemon/715Noivern.png',
+    traits: { cell: 1, animal: 1, insect: 0, limbs: 1, claws: 1, scales: 0, feathers: 0, wings: 1, fire: 0, grass: 0 },
+    correctClassBox: 'box_fly'
+  },
+  {
+    id: 'charmander', name: '小火龍', role: '爬蟲・火', cardClass: '', fossil: false,
+    img: 'images/pokemon/004Charmander.png',
+    traits: { cell: 1, animal: 1, insect: 0, limbs: 1, claws: 1, scales: 1, feathers: 0, wings: 0, fire: 1, grass: 0 },
+    correctClassBox: 'box_fire'
+  },
+  {
+    id: 'archeops', name: '始祖大鳥', role: '🦴 化石鳥・齒＋羽', cardClass: 'fossil', fossil: true,
+    img: 'images/pokemon/567Archeops.png',
+    traits: { cell: 1, animal: 1, insect: 0, limbs: 1, claws: 1, scales: 1, feathers: 1, wings: 1, fire: 0, grass: 0 },
+    correctClassBox: 'box_fly'
+  },
+  {
+    id: 'ho_oh', name: '鳳王', role: '現代鳥類・火＋羽', cardClass: '', fossil: false,
+    img: 'images/pokemon/250Ho-Oh.png',
+    traits: { cell: 1, animal: 1, insect: 0, limbs: 1, claws: 1, scales: 1, feathers: 1, wings: 1, fire: 1, grass: 0 },
+    correctClassBox: 'box_fly'
+  }
+];
+
+const TRAIT_DEFS = [
+  { id: 'animal',   label: '#多細胞動物', kind: 'evo'  },
+  { id: 'insect',   label: '#外骨骼觸角', kind: 'evo'  },
+  { id: 'limbs',    label: '#四肢',       kind: 'evo'  },
+  { id: 'claws',    label: '#尖爪',       kind: 'evo'  },
+  { id: 'scales',   label: '#角質鱗甲',   kind: 'evo'  },
+  { id: 'feathers', label: '#羽毛',       kind: 'evo'  },
+  { id: 'wings',    label: '#翅膀(趨同)', kind: 'trap' },
+  { id: 'fire',     label: '#火屬性',     kind: 'trap' },
+  { id: 'grass',    label: '#草屬性',     kind: 'trap' }
+];
+
+/* ==================== 2. SCALING & NAVIGATION ==================== */
+const slides = Array.from(document.querySelectorAll('.slide'));
+let curIdx = 0;
+let isDragging = false;
+
+function resizeDeck() {
+  const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  document.documentElement.style.setProperty('--deck-scale', s);
+}
+window.addEventListener('resize', resizeDeck);
+resizeDeck();
+
+function go(idx) {
+  if (idx < 0 || idx >= slides.length) return;
+  slides[curIdx].classList.remove('is-active');
+  curIdx = idx;
+  slides[curIdx].classList.add('is-active');
+  document.getElementById('navCounter').textContent = `${curIdx + 1}/${slides.length}`;
+  document.querySelectorAll('.nav-btn[data-go]').forEach(b => {
+    b.classList.toggle('is-cur', Number(b.dataset.go) === curIdx);
+  });
+}
+function next() { go(curIdx + 1); }
+function prev() { go(curIdx - 1); }
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') next();
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') prev();
+  else if (e.key === 'n' || e.key === 'N') document.getElementById('navDock').classList.toggle('pinned');
+});
+
+let lastWheel = 0;
+window.addEventListener('wheel', e => {
+  if (isDragging) return;
+  const now = Date.now();
+  if (now - lastWheel < 450) return;
+  if (e.deltaY > 18) { next(); lastWheel = now; }
+  else if (e.deltaY < -18) { prev(); lastWheel = now; }
+}, { passive: true });
+
+let touchStartX = 0, touchStartY = 0;
+window.addEventListener('touchstart', e => {
+  if (isDragging || e.target.closest('.drag-chip, .mini-poke')) return;
+  touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY;
+}, { passive: true });
+window.addEventListener('touchend', e => {
+  if (isDragging || !touchStartX) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  touchStartX = 0;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (dx < 0) next(); else prev();
+  }
+}, { passive: true });
+
+const navDock = document.getElementById('navDock');
+const navHotzone = document.getElementById('navHotzone');
+let navTimer = null;
+function showNav() {
+  navDock.classList.add('visible');
+  clearTimeout(navTimer);
+  navTimer = setTimeout(() => navDock.classList.remove('visible'), 3000);
+}
+navHotzone.addEventListener('mouseenter', showNav);
+navHotzone.addEventListener('click', showNav);
+navDock.addEventListener('mouseenter', () => { clearTimeout(navTimer); navDock.classList.add('visible'); });
+navDock.addEventListener('mouseleave', () => { clearTimeout(navTimer); navTimer = setTimeout(() => navDock.classList.remove('visible'), 3000); });
+
+/* ==================== 3. STATIC SLIDES ==================== */
+function initStaticSlides() {
+  document.getElementById('coverGrid').innerHTML = POKEMON.map(p => `
+    <div class="poke-hero-card ${p.cardClass}">
+      <img src="${p.img}" alt="${p.name}">
+      <div class="poke-info">
+        <div class="poke-name">${p.name}</div>
+        <div class="poke-role">${p.role}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const keys = ['cell', 'animal', 'insect', 'limbs', 'claws', 'scales', 'feathers'];
+  document.getElementById('matrixBody').innerHTML = POKEMON.map(p => `
+    <tr>
+      <td class="name-cell"><img src="${p.img}" alt="${p.name}"><span>${p.fossil ? '🦴 ' : ''}${p.name}</span></td>
+      ${keys.map((k, i) => `<td data-col="${i+1}"><span class="val-${p.traits[k]}">${p.traits[k]}</span></td>`).join('')}
+      <td data-col="8"><span class="${p.traits.wings ? 'val-w' : 'val-0'}">${p.traits.wings}</span></td>
+    </tr>
+  `).join('');
+
+  document.querySelectorAll('#matrixTable th[data-col]').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.col;
+      const already = th.classList.contains('col-active');
+      document.querySelectorAll('#matrixTable .col-active').forEach(el => el.classList.remove('col-active'));
+      if (!already) {
+        document.querySelectorAll(`#matrixTable [data-col="${col}"]`).forEach(el => el.classList.add('col-active'));
+      }
+    });
+  });
+
+  document.querySelectorAll('.blur-ans').forEach(el => {
+    el.addEventListener('click', () => el.classList.toggle('revealed'));
+  });
+}
+
+function toggleSlideBlur(btn) {
+  const items = btn.closest('.slide').querySelectorAll('.blur-ans');
+  const allRevealed = Array.from(items).every(el => el.classList.contains('revealed'));
+  items.forEach(el => el.classList.toggle('revealed', !allRevealed));
+}
+
+/* ==================== 4. SLIDE 3: DRAG TREE BUILDER (8 POKEMON, 5 SLOTS) ==================== */
+let stepSlots = [null, null, null, null, null];
+
+function renderTraitPools() {
+  const evoPool = document.getElementById('evoPool');
+  const trapPool = document.getElementById('trapPool');
+  evoPool.innerHTML = ''; trapPool.innerHTML = '';
+
+  TRAIT_DEFS.forEach(t => {
+    const used = stepSlots.includes(t.id);
+    const chip = document.createElement('div');
+    chip.className = `drag-chip ${t.kind} ${used ? 'used' : ''}`;
+    chip.textContent = t.label;
+
+    chip.addEventListener('click', () => {
+      if (stepSlots.includes(t.id)) return;
+      const empty = stepSlots.indexOf(null);
+      if (empty !== -1) { stepSlots[empty] = t.id; updateLabA(); }
+    });
+
+    attachPointerDrag(chip, {
+      dropSelector: '.step-slot',
+      onDrop: target => {
+        const idx = Number(target.dataset.slot);
+        const prev = stepSlots.indexOf(t.id);
+        if (prev !== -1) stepSlots[prev] = stepSlots[idx];
+        stepSlots[idx] = t.id;
+        updateLabA();
+      }
+    });
+    (t.kind === 'evo' ? evoPool : trapPool).appendChild(chip);
+  });
+}
+
+function renderStepSlots() {
+  document.getElementById('stepSlots').innerHTML = stepSlots.map((tid, idx) => {
+    const def = TRAIT_DEFS.find(t => t.id === tid);
+    const cls = def ? (def.kind === 'evo' ? 'filled-evo' : 'filled-trap') : '';
+    return `
+      <div class="step-slot ${cls}" data-slot="${idx}">
+        <div class="slot-num">${idx + 1}</div>
+        ${def
+          ? `<div class="slot-val" style="color:${def.kind==='evo'?'var(--teal)':'var(--coral)'};">${def.label}</div>
+             <button class="slot-remove" onclick="removeSlot(${idx})">×</button>`
+          : `<div class="slot-val" style="color:var(--ink-3); font-size:21px;">拖曳至此</div>`
+        }
+      </div>
+    `;
+  }).join('');
+}
+
+function removeSlot(idx) { stepSlots[idx] = null; updateLabA(); }
+
+function applyPreset(mode) {
+  if (mode === 'evolution') stepSlots = ['animal', 'limbs', 'claws', 'scales', 'feathers'];
+  else if (mode === 'traditional') stepSlots = ['wings', 'fire', 'grass', null, null];
+  else stepSlots = [null, null, null, null, null];
+  updateLabA();
+}
+
+function buildPartitionTree(members, activeTraits, depth) {
+  if (depth >= activeTraits.length || members.length <= 1) return { type: 'leafGroup', members };
+  const tid = activeTraits[depth];
+  const has = members.filter(p => p.traits[tid] === 1);
+  const lacks = members.filter(p => p.traits[tid] === 0);
+  if (has.length === 0 || lacks.length === 0) return buildPartitionTree(members, activeTraits, depth + 1);
+  return {
+    type: 'split', traitId: tid, traitDef: TRAIT_DEFS.find(t => t.id === tid),
+    left: buildPartitionTree(lacks, activeTraits, depth + 1),
+    right: buildPartitionTree(has, activeTraits, depth + 1)
+  };
+}
+
+function renderDynamicTree() {
+  const box = document.getElementById('dynamicTreeBox');
+  const activeTraits = stepSlots.filter(Boolean);
+  const rootNode = buildPartitionTree(POKEMON, activeTraits, 0);
+
+  const W = 1440, H = 580, padX = 94;
+  let cursor = 0;
+  const xStep = (W - padX * 2) / (POKEMON.length - 1);
+
+  function getDepth(n) { return n.type === 'leafGroup' ? 0 : 1 + Math.max(getDepth(n.left), getDepth(n.right)); }
+  const maxD = getDepth(rootNode);
+
+  function layout(node, level) {
+    if (node.type === 'leafGroup') {
+      const startX = padX + cursor * xStep;
+      const endX = padX + (cursor + node.members.length - 1) * xStep;
+      node.items = node.members.map((p, i) => ({ p, x: padX + (cursor + i) * xStep }));
+      cursor += node.members.length;
+      node.x = (startX + endX) / 2;
+      node.y = H - 150;
+      return;
+    }
+    layout(node.left, level + 1);
+    layout(node.right, level + 1);
+    node.x = (node.left.x + node.right.x) / 2;
+    const stepY = 300 / Math.max(1, maxD);
+    node.y = 88 + level * stepY;
+  }
+  layout(rootNode, 0);
+
+  let edgesSvg = '', badgesSvg = '', leavesSvg = '';
+
+  function draw(node) {
+    if (node.type === 'leafGroup') {
+      if (node.items.length > 1) {
+        edgesSvg += `<line x1="${node.items[0].x}" y1="${node.y}" x2="${node.items[node.items.length-1].x}" y2="${node.y}" stroke="#64748B" stroke-width="5" stroke-linecap="round"/>`;
+      }
+      node.items.forEach(({ p, x }) => {
+        edgesSvg += `<line x1="${x}" y1="${node.y}" x2="${x}" y2="${H - 130}" stroke="#64748B" stroke-width="5"/>`;
+        const col = p.id === 'reuniclus' ? '#6D28D9' : (p.fossil ? '#B86E08' : (p.id === 'noivern' ? '#1D4ED8' : '#1B6B5A'));
+        const bg  = p.fossil ? '#FFFBEB' : '#fff';
+        leavesSvg += `
+          <g transform="translate(${x - 68}, ${H - 130})">
+            <rect width="136" height="118" rx="16" fill="${bg}" stroke="${col}" stroke-width="3.5"/>
+            <image href="${p.img}" x="28" y="6" width="80" height="80" preserveAspectRatio="xMidYMid meet"/>
+            ${p.fossil ? `<text x="124" y="24" text-anchor="end" font-size="20">🦴</text>` : ''}
+            <text x="68" y="108" text-anchor="middle" font-size="22" font-weight="900" fill="#141E28">${p.name}</text>
+          </g>
+        `;
+      });
+      return;
+    }
+
+    const colR = node.traitDef.kind === 'evo' ? '#1B6B5A' : '#D92D42';
+    edgesSvg += `
+      <path d="M ${node.x} ${node.y} L ${node.left.x} ${node.y} L ${node.left.x} ${node.left.y}" fill="none" stroke="#64748B" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M ${node.x} ${node.y} L ${node.right.x} ${node.y} L ${node.right.x} ${node.right.y}" fill="none" stroke="${colR}" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="${node.x}" cy="${node.y}" r="7.5" fill="#141E28"/>
+    `;
+    const midX = (node.x + node.right.x) / 2;
+    const pillW = Math.max(112, node.traitDef.label.length * 22 + 24);
+    badgesSvg += `
+      <g transform="translate(${midX - pillW/2}, ${node.y - 38})">
+        <rect width="${pillW}" height="32" rx="16" fill="${colR}"/>
+        <text x="${pillW/2}" y="23" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">${node.traitDef.label}</text>
+      </g>
+    `;
+    draw(node.left); draw(node.right);
+  }
+
+  edgesSvg += `<line x1="${rootNode.x}" y1="36" x2="${rootNode.x}" y2="${rootNode.y}" stroke="#141E28" stroke-width="6"/>`;
+  badgesSvg += `
+    <g transform="translate(${rootNode.x - 102}, 4)">
+      <rect width="204" height="32" rx="16" fill="#4A5A6A"/>
+      <text x="102" y="23" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">祖徵：#細胞結構</text>
+    </g>
+  `;
+  draw(rootNode);
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${edgesSvg}${leavesSvg}${badgesSvg}</svg>`;
+
+  const diag = document.getElementById('diagBar');
+  const hasTrap = activeTraits.some(id => TRAIT_DEFS.find(t => t.id === id).kind === 'trap');
+  const evoDone = activeTraits.includes('animal') && activeTraits.includes('claws') && activeTraits.includes('scales') && activeTraits.includes('feathers') && (activeTraits.includes('limbs') || activeTraits.includes('insect'));
+
+  if (activeTraits.length === 0) {
+    diag.innerHTML = `<span class="diag-badge diag-idle">未分群</span>`;
+  } else if (activeTraits.includes('wings')) {
+    diag.innerHTML = `<span class="diag-badge diag-err">❌ 三重趨同（複系群）：昆蟲＋蝙蝠＋鳥類</span>`;
+  } else if (activeTraits.includes('fire')) {
+    diag.innerHTML = `<span class="diag-badge diag-err">❌ 屬性趨同（複系群）：火神蛾＋小火龍＋鳳王</span>`;
+  } else if (activeTraits.includes('grass')) {
+    diag.innerHTML = `<span class="diag-badge diag-warn">⚠️ 獨衍徵誤導：妙蛙種子被拆離四足支</span>`;
+  } else if (evoDone && !hasTrap) {
+    diag.innerHTML = `<span class="diag-badge diag-ok">✅ 單系群演化樹（含 🦴 化石祖先依據）</span>`;
+  } else {
+    diag.innerHTML = `<span class="diag-badge diag-ok">🌿 共衍徵建構中</span>`;
+  }
+}
+
+function updateLabA() { renderTraitPools(); renderStepSlots(); renderDynamicTree(); }
+
+/* ==================== 5. SLIDE 4: ROTATABLE CLADOGRAM + NODE DROP ==================== */
+const TREE_TEMPLATE = {
+  id: 'root', trait: '#細胞結構', isRoot: true,
+  left: { leafId: 'reuniclus', slotLabel: '外群', color: '#6D28D9' },
+  right: {
+    id: 'clade_animal', trait: '#多細胞動物',
+    left: {
+      id: 'clade_insect', trait: '#外骨骼觸角',
+      left:  { leafId: 'slither_wing', slotLabel: '🦴化石蟲', color: '#B86E08' },
+      right: { leafId: 'volcarona',    slotLabel: '現代蟲',   color: '#1B6B5A' }
+    },
+    right: {
+      id: 'clade_limbs', trait: '#四肢',
+      left: { leafId: 'bulbasaur', slotLabel: '基礎四足', color: '#1B6B5A' },
+      right: {
+        id: 'clade_claws', trait: '#尖爪',
+        left: { leafId: 'noivern', slotLabel: '哺乳飛翼', color: '#1D4ED8' },
+        right: {
+          id: 'clade_scales', trait: '#角質鱗甲',
+          left: { leafId: 'charmander', slotLabel: '爬蟲', color: '#1B6B5A' },
+          right: {
+            id: 'clade_feathers', trait: '#羽毛',
+            left:  { leafId: 'archeops', slotLabel: '🦴化石鳥', color: '#B86E08' },
+            right: { leafId: 'ho_oh',    slotLabel: '現代鳥',   color: '#1B6B5A' }
+          }
+        }
+      }
+    }
+  }
+};
+
+const EVO_NODES = {
+  root:           { title: '共同祖先（8 隻）',         anc: ['#細胞結構'], syn: ['—'], auto: ['#膠質膜'], fossil: null },
+  clade_animal:   { title: '多細胞動物（7 隻）',       anc: ['#細胞結構'], syn: ['#多細胞動物'], auto: ['—'], fossil: null },
+  clade_insect:   { title: '昆蟲支（爬地翅・火神蛾）', anc: ['#細胞', '#多細胞'], syn: ['#外骨骼觸角', '#昆蟲翅'], auto: ['#六片太陽翅'], fossil: '🦴 爬地翅：化石祖先依據' },
+  clade_limbs:    { title: '四足動物支（5 隻）',       anc: ['#細胞', '#多細胞'], syn: ['#四肢'], auto: ['#背上種子'], fossil: null },
+  clade_claws:    { title: '羊膜動物支（4 隻）',       anc: ['#細胞', '#多細胞', '#四肢'], syn: ['#尖爪'], auto: ['音波龍：#耳廓皮膜翼'], fossil: null },
+  clade_scales:   { title: '蜥形類（爬蟲＋鳥）',       anc: ['#多細胞', '#四肢', '#尖爪'], syn: ['#角質鱗甲'], auto: ['小火龍：#尾端火焰'], fossil: null },
+  clade_feathers: { title: '鳥類支（始祖大鳥・鳳王）', anc: ['#四肢', '#尖爪', '#角質鱗甲'], syn: ['#羽毛'], auto: ['鳳王：#無齒鳥喙'], fossil: '🦴 始祖大鳥：化石過渡依據' }
+};
+
+let nodeFlipped = {};
+let leafAssignments = {}; // leafId -> pokemonId
+let nodeAssignments = {}; // nodeId -> pokemonId (e.g. fossil moved onto node!)
+let selectedEvoNode = 'clade_feathers';
+
+function clearPokemonFromTree(pid) {
+  Object.keys(leafAssignments).forEach(k => { if (leafAssignments[k] === pid) delete leafAssignments[k]; });
+  Object.keys(nodeAssignments).forEach(k => { if (nodeAssignments[k] === pid) delete nodeAssignments[k]; });
+}
+
+function autoFillS4() {
+  leafAssignments = {
+    reuniclus: 'reuniclus', slither_wing: 'slither_wing', volcarona: 'volcarona',
+    bulbasaur: 'bulbasaur', noivern: 'noivern', charmander: 'charmander',
+    archeops: 'archeops', ho_oh: 'ho_oh'
+  };
+  nodeAssignments = {};
+  renderS4();
+}
+
+function resetRotations() {
+  nodeFlipped = {};
+  renderS4();
+}
+
+function resetS4() {
+  leafAssignments = {};
+  nodeAssignments = {};
+  nodeFlipped = {};
+  renderS4();
+}
+
+function rotateNode(nodeId, ev) {
+  if (ev) ev.stopPropagation();
+  nodeFlipped[nodeId] = !nodeFlipped[nodeId];
+  selectedEvoNode = nodeId;
+  renderS4();
+}
+
+function selectEvoNode(id) {
+  selectedEvoNode = id;
+  renderS4();
+}
+
+function isLeafCorrect(leafId, pid) {
+  if (!pid) return false;
+  if (pid === leafId) return true;
+  if ((leafId === 'slither_wing' || leafId === 'volcarona') && (pid === 'slither_wing' || pid === 'volcarona')) return true;
+  if ((leafId === 'archeops' || leafId === 'ho_oh') && (pid === 'archeops' || pid === 'ho_oh')) return true;
+  return false;
+}
+
+function renderS4() {
+  const tray = document.getElementById('s4Tray');
+  const placedIds = [...Object.values(leafAssignments), ...Object.values(nodeAssignments)];
+  tray.innerHTML = '';
+
+  POKEMON.forEach(p => {
+    const el = document.createElement('div');
+    el.className = `mini-poke ${placedIds.includes(p.id) ? 'placed' : ''}`;
+    el.innerHTML = `<img src="${p.img}" alt="${p.name}"><span>${p.name}</span>`;
+
+    el.addEventListener('click', () => {
+      if (placedIds.includes(p.id)) {
+        clearPokemonFromTree(p.id);
+      } else {
+        leafAssignments[p.id] = p.id;
+      }
+      renderS4();
+    });
+
+    attachPointerDrag(el, {
+      dropSelector: '.leaf-drop-slot, .node-drop-zone',
+      onDrop: target => {
+        clearPokemonFromTree(p.id);
+        if (target.classList.contains('node-drop-zone')) {
+          const nid = target.dataset.node;
+          nodeAssignments[nid] = p.id;
+          selectedEvoNode = nid;
+        } else {
+          const lid = target.dataset.leaf;
+          leafAssignments[lid] = p.id;
+        }
+        renderS4();
+      }
+    });
+    tray.appendChild(el);
+  });
+
+  // Compute dynamic layout respecting nodeFlipped
+  const W = 1220, H = 620;
+  const padX = 82, xStep = (W - padX * 2) / 7;
+  const leafTopY = 486;
+  let leafIdx = 0;
+  const internalNodes = [];
+  const leafNodes = [];
+
+  function layoutTree(node, depth) {
+    if (node.leafId) {
+      const x = padX + leafIdx * xStep;
+      leafIdx++;
+      const out = { ...node, x, y: leafTopY };
+      leafNodes.push(out);
+      return out;
+    }
+    const flipped = !!nodeFlipped[node.id];
+    const first = flipped ? node.right : node.left;
+    const second = flipped ? node.left : node.right;
+    const c1 = layoutTree(first, depth + 1);
+    const c2 = layoutTree(second, depth + 1);
+    const x = (c1.x + c2.x) / 2;
+    const y = 78 + depth * 64;
+    const out = { ...node, x, y, c1, c2, flipped };
+    internalNodes.push(out);
+    return out;
+  }
+
+  const rootLayout = layoutTree(TREE_TEMPLATE, 0);
+
+  let edgesSvg = '';
+  let labelsSvg = '';
+
+  // Root stem + ancestral label
+  edgesSvg += `<line x1="${rootLayout.x}" y1="34" x2="${rootLayout.x}" y2="${rootLayout.y}" stroke="#141E28" stroke-width="6"/>`;
+  labelsSvg += `
+    <g transform="translate(${rootLayout.x - 86}, 4)">
+      <rect width="172" height="30" rx="15" fill="#4A5A6A"/>
+      <text x="86" y="21" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">#細胞結構</text>
+    </g>
+  `;
+
+  function drawEdges(n) {
+    if (n.leafId) return;
+    [n.c1, n.c2].forEach(ch => {
+      const col = ch.leafId ? (ch.color || '#1B6B5A') : '#1B6B5A';
+      edgesSvg += `<path d="M ${n.x} ${n.y} L ${ch.x} ${n.y} L ${ch.x} ${ch.y}" fill="none" stroke="${col}" stroke-width="5.5" stroke-linejoin="round"/>`;
+      if (!ch.leafId && ch.trait) {
+        const w = Math.max(92, ch.trait.length * 20 + 20);
+        const midY = (n.y + ch.y) / 2;
+        labelsSvg += `
+          <g transform="translate(${ch.x - w/2}, ${midY - 14})">
+            <rect width="${w}" height="28" rx="14" fill="#1B6B5A"/>
+            <text x="${w/2}" y="20" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">${ch.trait}</text>
+          </g>
+        `;
+      }
+      drawEdges(ch);
+    });
+  }
+  drawEdges(rootLayout);
+
+  const ws = document.getElementById('s4Workspace');
+  ws.innerHTML = `
+    <div class="tree-interactive-wrap" id="s4TreeWrap">
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${edgesSvg}${labelsSvg}</svg>
+      ${internalNodes.map(n => {
+        const pid = nodeAssignments[n.id];
+        const poke = pid ? POKEMON.find(x => x.id === pid) : null;
+        const leftPct = (n.x / W) * 100;
+        const topPct  = (n.y / H) * 100;
+        return `
+          <div class="node-anchor" style="left:${leftPct}%; top:${topPct}%;">
+            <div class="node-drop-zone ${selectedEvoNode===n.id?'is-selected':''} ${poke?'has-poke':''}"
+                 data-node="${n.id}" title="點擊檢視節點／可拖曳寶可夢到此節點"
+                 onclick="selectEvoNode('${n.id}')">
+              ${poke ? `<img src="${poke.img}" alt="${poke.name}">` : ''}
+            </div>
+            <button class="node-rot-btn ${n.flipped?'flipped':''}" title="旋轉此節點" onclick="rotateNode('${n.id}', event)">↻</button>
+          </div>
+        `;
+      }).join('')}
+      ${leafNodes.map(l => {
+        const pid = leafAssignments[l.leafId];
+        const poke = pid ? POKEMON.find(x => x.id === pid) : null;
+        const ok = isLeafCorrect(l.leafId, pid);
+        const cls = !poke ? '' : (ok ? 'filled-ok' : 'filled-bad');
+        const leftPct = (l.x / W) * 100;
+        const topPct  = (leafTopY / H) * 100;
+        return `
+          <div class="leaf-drop-slot ${cls}" data-leaf="${l.leafId}" style="left:${leftPct}%; top:${topPct}%;">
+            ${poke
+              ? `<img src="${poke.img}" alt="${poke.name}">
+                 <div class="leaf-slot-name">${poke.name}</div>`
+              : `<div class="leaf-slot-hint">${l.slotLabel}</div>`
+            }
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+
+  // Make placed Pokemon on leaves and nodes draggable too (so teacher can drag a leaf Pokemon directly onto a node!)
+  ws.querySelectorAll('.leaf-drop-slot').forEach(slotEl => {
+    const lid = slotEl.dataset.leaf;
+    const pid = leafAssignments[lid];
+    if (!pid) return;
+    slotEl.style.cursor = 'grab';
+    attachPointerDrag(slotEl, {
+      dropSelector: '.leaf-drop-slot, .node-drop-zone',
+      onDrop: target => {
+        if (target.classList.contains('node-drop-zone')) {
+          const nid = target.dataset.node;
+          delete leafAssignments[lid];
+          nodeAssignments[nid] = pid;
+          selectedEvoNode = nid;
+        } else {
+          const toLid = target.dataset.leaf;
+          if (toLid !== lid) {
+            const existing = leafAssignments[toLid];
+            leafAssignments[toLid] = pid;
+            if (existing) leafAssignments[lid] = existing; else delete leafAssignments[lid];
+          }
+        }
+        renderS4();
+      }
+    });
+  });
+
+  ws.querySelectorAll('.node-drop-zone.has-poke').forEach(nodeEl => {
+    const nid = nodeEl.dataset.node;
+    const pid = nodeAssignments[nid];
+    if (!pid) return;
+    attachPointerDrag(nodeEl, {
+      dropSelector: '.leaf-drop-slot, .node-drop-zone',
+      onDrop: target => {
+        if (target.classList.contains('node-drop-zone')) {
+          const toNid = target.dataset.node;
+          if (toNid !== nid) {
+            const existing = nodeAssignments[toNid];
+            nodeAssignments[toNid] = pid;
+            if (existing) nodeAssignments[nid] = existing; else delete nodeAssignments[nid];
+          }
+          selectedEvoNode = toNid;
+        } else {
+          const toLid = target.dataset.leaf;
+          delete nodeAssignments[nid];
+          leafAssignments[toLid] = pid;
+        }
+        renderS4();
+      }
+    });
+  });
+
+  // Right Inspector
+  const info = EVO_NODES[selectedEvoNode];
+  const onNodePid = nodeAssignments[selectedEvoNode];
+  const onNodePoke = onNodePid ? POKEMON.find(x => x.id === onNodePid) : null;
+  const insp = document.getElementById('s4Inspector');
+  insp.innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <div class="pool-lbl" style="font-size:25px; color:var(--blue); margin:0;">${info.title}</div>
+      <button class="action-btn" style="padding:6px 12px; font-size:20px;" onclick="rotateNode('${selectedEvoNode}')">↻ 旋轉</button>
+    </div>
+    <div class="insp-card anc">
+      <div class="insp-lbl" style="color:var(--ink-2);">祖徵</div>
+      <div class="insp-val">${info.anc.map(x => `<span class="tag-pill tag-anc">${x}</span>`).join('')}</div>
+    </div>
+    <div class="insp-card syn">
+      <div class="insp-lbl" style="color:var(--teal);">共衍徵</div>
+      <div class="insp-val">${info.syn.map(x => `<span class="tag-pill tag-syn">${x}</span>`).join('')}</div>
+    </div>
+    <div class="insp-card auto">
+      <div class="insp-lbl" style="color:var(--purple);">獨衍徵</div>
+      <div class="insp-val">${info.auto.map(x => `<span class="tag-pill tag-auto">${x}</span>`).join('')}</div>
+    </div>
+    ${onNodePoke ? `
+      <div class="insp-card fossil">
+        <div class="insp-lbl" style="color:var(--amber);">節點上放置</div>
+        <div class="insp-val" style="align-items:center;">
+          <span class="tag-pill tag-fossil">🦴 ${onNodePoke.name}（共同祖先候選）</span>
+          <button class="action-btn" style="padding:4px 10px; font-size:18px;" onclick="delete nodeAssignments['${selectedEvoNode}']; renderS4();">移出</button>
+        </div>
+      </div>` : (info.fossil ? `
+      <div class="insp-card fossil">
+        <div class="insp-lbl" style="color:var(--amber);">化石依據</div>
+        <div class="insp-val"><span class="tag-pill tag-fossil">${info.fossil}</span></div>
+      </div>` : '')}
+  `;
+}
+
+/* ==================== 6. UNIVERSAL POINTER DRAG ==================== */
+function attachPointerDrag(el, { dropSelector, onDrop }) {
+  el.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const startX = e.clientX, startY = e.clientY;
+    let moved = false, ghost = null, activeTarget = null;
+
+    function onMove(ev) {
+      if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) < 8) return;
+      if (!moved) {
+        moved = true; isDragging = true;
+        ghost = el.cloneNode(true);
+        ghost.classList.add('drag-ghost');
+        ghost.style.width = `${el.getBoundingClientRect().width}px`;
+        document.body.appendChild(ghost);
+      }
+      ghost.style.left = `${ev.clientX}px`; ghost.style.top = `${ev.clientY}px`;
+      ghost.style.display = 'none';
+      const below = document.elementFromPoint(ev.clientX, ev.clientY);
+      ghost.style.display = '';
+      const target = below ? below.closest(dropSelector) : null;
+      if (activeTarget && activeTarget !== target) activeTarget.classList.remove('drop-hover');
+      activeTarget = target;
+      if (activeTarget) activeTarget.classList.add('drop-hover');
+    }
+
+    function onUp() {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      if (ghost) ghost.remove();
+      if (activeTarget) { activeTarget.classList.remove('drop-hover'); onDrop(activeTarget); }
+      setTimeout(() => { isDragging = false; }, 50);
+    }
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  });
+}
+
+/* ==================== BOOTSTRAP ==================== */
+initStaticSlides();
+updateLabA();
+renderS4();
+go(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="soft-pastel">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天然發酵薑汁汽水實驗｜國高中生物探究教學簡報</title>
+<link rel="stylesheet" href="../assets/fonts.css">
+<link rel="stylesheet" href="../assets/base.css">
+<link rel="stylesheet" id="theme-link" href="../assets/themes/soft-pastel.css">
+<link rel="stylesheet" href="../assets/animations/animations.css">
+<style>
+/* Deck-specific layout helpers built strictly on theme tokens */
+.split {
+  display: grid;
+  grid-template-columns: 1.08fr 1fr;
+  gap: 44px;
+  margin-top: 10px;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+}
+.split.flip {
+  grid-template-columns: 1fr 1.08fr;
+}
+.split.flip > .col-img {
+  order: 2;
+}
+.split > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+.split .img-frame {
+  --img-ratio: 4/3;
+  width: 100%;
+  max-height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+.split ul.clean-list {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.split ul.clean-list li {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--text-2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .03);
+}
+.split ul.clean-list li strong {
+  color: var(--text-1);
+}
+
+/* Badges & pills */
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.pill-soft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text-1);
+}
+.pill-accent {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
+}
+.step-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 13px;
+  font-weight: 800;
+  margin-right: 8px;
+  flex-shrink: 0;
+}
+
+/* Formula & callout boxes */
+.formula-box {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--grad-soft);
+  border: 1.5px solid var(--border-strong);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-1);
+  text-align: center;
+  letter-spacing: .02em;
+}
+.callout-tip {
+  margin-top: 12px;
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border-left: 4px solid var(--accent);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.callout-tip strong {
+  color: var(--text-1);
+}
+
+/* Compact table for 13-person ingredients */
+.mat-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 15px;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.mat-table th, .mat-table td {
+  padding: 9px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.mat-table th {
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-weight: 800;
+  font-size: 14px;
+}
+.mat-table td {
+  color: var(--text-2);
+}
+.mat-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Compare layout (Slide 7) */
+.cmp {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px;
+  margin-top: 18px;
+  flex: 1;
+  min-height: 0;
+}
+.cmp > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.cmp .img-frame {
+  --img-ratio: 4/3;
+  aspect-ratio: auto;
+  flex: 1;
+  min-height: 0;
+  background: var(--bg);
+}
+.cmp .lbl {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-1);
+}
+.cmp .dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.cmp .before .dot { background: var(--warn); }
+.cmp .after  .dot { background: var(--good); }
+.cmp .img-cap {
+  margin: 10px 2px 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+/* Inquiry 2x2 grid (Slide 9) */
+.inq-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 20px;
+  flex: 1;
+  min-height: 0;
+}
+.inq-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--shadow);
+}
+.inq-card h4 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  color: var(--text-1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.inq-card p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.inq-meta {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-strong);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-3);
+}
+</style>
+</head>
+<body data-themes="soft-pastel,sunset-warm,japanese-minimal,minimal-white,catppuccin-mocha,arctic-cool" data-theme-base="../assets/themes/">
+<div class="deck">
+
+  <!-- 1. Cover -->
+  <section class="slide is-active" data-title="封面｜天然發酵薑汁汽水實驗">
+    <div class="split flip">
+      <div class="col-img anim-fade-left" data-anim="fade-left">
+        <figure class="img-frame contain">
+          <img src="images/01_cover_ginger_soda.jpg" alt="天然發酵薑汁汽水與野生酵母插畫">
+          <span class="img-tag">Biology Lab</span>
+        </figure>
+      </div>
+      <div class="col-text">
+        <p class="kicker">NATURAL FERMENTATION LAB · 生物探究實作</p>
+        <h1 class="h1 anim-fade-up" data-anim="fade-up">天然發酵<br><span class="gradient-text">薑汁汽水</span>實驗</h1>
+        <p class="lede mt-m">從生薑表皮的野生酵母出發，親手設計一場看得見氣泡、測得到酸度、也能在顯微鏡下觀察的發酵科學實驗。</p>
+        <div class="pill-row">
+          <span class="pill-soft pill-accent">國高中自然／生物課</span>
+          <span class="pill-soft">13 人實作配方</span>
+          <span class="pill-soft">圖片化完整流程</span>
+        </div>
+      </div>
+    </div>
+    <div class="deck-footer">
+      <span class="dim2">天然發酵薑汁汽水實驗 · 按 ← → 翻頁 · S 開啟演講者模式 · T 切換主題</span>
+      <span class="slide-number" data-current="1" data-total="10"></span>
+    </div>
+    <div class="notes">
+      歡迎大家來到今天的生物探究實驗課！大家平常喝的汽水，氣泡大多是工廠用高壓機器把二氧化碳打進水裡的；但今天我們不靠打氣機，而是要邀請<strong>生薑表皮上的天然微生物</strong>幫我們製造氣泡。<br><br>
+      這堂課我們會從發酵原理出發，實際操作 13 人份的天然薑汁汽水，並在發酵前後記錄氣壓、pH 值與顯微鏡下的酵母菌。<br><br>
+      那這些神奇的氣泡到底是怎麼來的呢？我們先看下一頁的科學原理！
+    </div>
+  </section>
+
+  <!-- 2. Fermentation Science -->
+  <section class="slide" data-title="01｜發酵科學原理">
+    <div class="split">
+      <div class="col-img anim-fade-right" data-anim="fade-right">
+        <figure class="img-frame contain">
+          <img src="images/02_fermentation_science.jpg" alt="生薑表皮野生酵母分解糖類產生二氧化碳氣泡圖解">
+          <span class="img-tag">發酵原理</span>
+        </figure>
+      </div>
+      <div class="col-text">
+        <p class="kicker">01 · CORE SCIENCE</p>
+        <h2 class="h2">微生物如何變出氣泡？</h2>
+        <div class="formula-box">
+          C₆H₁₂O₆（葡萄糖） ⟶ 2 C₂H₅OH + 2 CO₂↑ + 能量
+        </div>
+        <ul class="clean-list anim-stagger-list" data-anim-target>
+          <li><strong>菌種藏在薑皮上：</strong>生薑表皮天然附著<strong>野生酵母菌</strong>與<strong>乳酸菌</strong>，因此製作發酵種時絕對不可削皮。</li>
+          <li><strong>密閉溶氣成碳酸：</strong>在耐壓瓶內發酵時，CO₂ 無法逸散而溶於水中形成碳酸（H₂CO₃），產生綿密氣泡。</li>
+          <li><strong>低酒精度控制：</strong>短期發酵（2–3 天）以產氣為主，酒精濃度極低（&lt; 0.5%），並伴隨微酸清香。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="deck-footer">
+      <span class="dim2">01 · 發酵科學原理</span>
+      <span class="slide-number" data-current="2" data-total="10"></span>
+    </div>
+    <div class="notes">
+      請大家看左邊這張圖解：老薑皺皺的表皮上，其實住著許多肉眼看不見的<strong>野生酵母菌</strong>和<strong>乳酸菌</strong>。<br><br>
+      當我們把帶皮生薑放進糖水裡，酵母菌就會把糖吃進去，進行發酵作用，吐出<strong>二氧化碳氣泡</strong>和極微量的乙醇。如果在開放的杯子裡，氣泡會直接跑到空氣中；但當我們裝進密閉的耐壓瓶裡，壓力上升，二氧化碳就會被迫溶進水裡變成碳酸，喝起來就有汽水的口感！<br><br>
+      了解原理後，我們來看看全班 13 個人需要準備哪些材料。
+    </div>
+  </section>
+
+  <!-- 3. Materials for 13 People -->
+  <section class="slide" data-title="02｜材料與 13 人份量總覽">
+    <div class="split flip">
+      <div class="col-img anim-fade-left" data-anim="fade-left">
+        <figure class="img-frame contain">
+          <img src="images/03_ingredients_flatlay.jpg" alt="薑汁汽水實驗材料與器材俯視圖">
+          <span class="img-tag">13 人份備料</span>
+        </figure>
+      </div>
+      <div class="col-text">
+        <p class="kicker">02 · MATERIALS &amp; SCALING</p>
+        <h2 class="h2">13 人份材料總採買表</h2>
+        <table class="mat-table">
+          <thead>
+            <tr>
+              <th>材料／耗材</th>
+              <th>每人 330–350 mL</th>
+              <th>每人 450–500 mL（推）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>帶皮老薑（勿削皮）</strong></td>
+              <td>500–550 g</td>
+              <td><strong>700–800 g</strong>（約 1.3 斤）</td>
+            </tr>
+            <tr>
+              <td><strong>砂糖（二砂／白糖）</strong></td>
+              <td>600 g</td>
+              <td><strong>800 g</strong>（1 kg 裝 1 包）</td>
+            </tr>
+            <tr>
+              <td><strong>無氯過濾水</strong></td>
+              <td>6 L</td>
+              <td><strong>8 L</strong>（含養菌與蒸發）</td>
+            </tr>
+            <tr>
+              <td><strong>新鮮檸檬（選配）</strong></td>
+              <td>2 顆</td>
+              <td><strong>2–3 顆</strong>（提味抑雜菌）</td>
+            </tr>
+            <tr>
+              <td><strong>養菌玻璃罐</strong></td>
+              <td colspan="2"><strong>500 mL × 2 罐</strong>（分兩罐養降低失敗風險）</td>
+            </tr>
+            <tr>
+              <td><strong>碳酸飲料 PET 瓶</strong></td>
+              <td>500 mL × 13 支</td>
+              <td><strong>600 mL × 13 支</strong>（+2 備用）</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="callout-tip">
+          <strong>水質關鍵：</strong>避免直接用含氯自來水，餘氯會抑制野生酵母生長；請使用過濾水或煮沸放涼的水。
+        </div>
+      </div>
+    </div>
+    <div class="deck-footer">
+      <span class="dim2">02 · 材料準備與 13 人份量</span>
+      <span class="slide-number" data-current="3" data-total="10"></span>
+    </div>
+    <div class="notes">
+      這張表格幫大家算好了全班 <strong>13 個人</strong>的總備料量。如果希望每個人最後都能帶走約 <strong>450 到 500 mL</strong> 的薑汁汽水，建議搭配 600 mL 的碳酸飲料瓶（裝到 8 分滿最安全）。<br><br>
+      特別提醒兩個小撇步：第一，養菌的玻璃罐強烈建議<strong>分成 2 罐同步培養</strong>，萬一其中一罐染菌，另一罐還能救援；第二，水一定要用<strong>無氯過濾水</strong>，不然自來水裡的氯會把我們辛苦找來的野生酵母殺光。<br><br>
+      接下來我們進入第一個操作階段：培養「薑汁發酵種」。
+    </div>
+  </section>
+
+  <!-- 4. Stage 1: Ginger Bug Starter -->
+  <section class="slide" data-title="03｜階段一：培養薑汁發酵種">
+    <div class="split">
+      <div class="col-img anim-fade-right" data-anim="fade-right">
+        <figure class="img-frame contain">
+          <img src="images/04_ginger_bug_starter.jpg" alt="培養薑汁發酵種三步驟圖解：切薑加糖、紗布封口、氣泡活化">
+          <span class="img-tag">提前 4–5 天</span>
+        </figure>
+      </div>
+      <div class="col-text">
+        <p class="kicker">03 · STAGE 1 · GINGER BUG</p>
+        <h2 class="h2">培養「薑汁發酵種」</h2>
+        <ul class="clean-list anim-stagger-list" data-anim-target>
+          <li><span class="step-badge">1</span><strong>第 1 天接種（每罐）：</strong>乾淨玻璃罐倒入 <strong>350 mL 室溫過濾水</strong> + <strong>15 g 帶皮薑末</strong> + <strong>15 g 砂糖</strong>，攪拌溶解。</li>
+          <li><span class="step-badge">2</span><strong>透氣防蟲封口：</strong>瓶口蓋上<strong>紗布或廚房紙巾</strong>並以橡皮筋固定，置於陰涼室溫（22–28°C）。</li>
+          <li><span class="step-badge">3</span><strong>第 2–5 天每日餵養：</strong>每天定時再補 <strong>15 g 帶皮薑末 + 15 g 砂糖</strong>，輕拌均勻。</li>
+        </ul>
+        <div class="callout-tip">
+          <strong>活化成功 3 指標：</strong>① 液面冒出<strong>細密氣泡</strong> ② 攪拌有<strong>嘶嘶聲</strong> ③ 聞起來帶<strong>微酸清香</strong>，兩罐共可濾出 500–600 mL 活性菌液！
+        </div>
+      </div>
+    </div>
+    <div class="deck-footer">
+      <span class="dim2">03 · 階段一：培養薑汁發酵種（Ginger Bug）</span>
+      <span class="slide-number" data-current="4" data-total="10"></span>
+    </div>
+    <div class="notes">
+      製作天然發酵汽水最重要的前置作業，就是提前 4 到 5 天養出「<strong>薑汁發酵種（Ginger Bug）</strong>」。<br><br>
+      請看左邊的三步驟圖：先輕刷洗掉老薑上的泥土，<strong>千萬不要削皮</strong>，直接連皮切碎增加接觸面積；第 1 天放進 350 mL 無氯水、15 克薑末和 15 克砂糖。瓶口用紗布和橡皮筋封起來，讓空氣流通同時擋住果蠅。<br><br>
+      接著第 2 到第 5 天每天定時「餵食」糖和薑末，大約第 3、4 天就會看到滿滿的細密氣泡，代表酵母大軍已經集結完畢！
+    </div>
+  </section>
+
+  <!-- 5. Stage 2A: Concentrated Boiling & Cooling -->
+  <section class="slide" data-title="04｜階段二（上）：濃縮熬煮與快速降溫">
+    <div class="split flip">
+      <div class="col-img anim-fade-left" data-anim="fade-left">
+        <figure class="img-frame contain">
+          <img src="images/05_boil_and_cool.jpg" alt="濃縮熬煮甜薑汁並過濾倒入冰水快速降溫圖解">
+          <span class="img-tag">課堂省時秘訣</span>
+        </figure>
+      </div>
+      <div class="col-text">
+        <p class="kicker">04 · STAGE 2A · BOIL &amp; COOL</p>
+        <h2 class="h2">濃縮熬煮 × 快速降溫法</h2>
+        <ul class="clean-list anim-stagger-list" data-anim-target>
+          <li><span class="step-badge">1</span><strong>小水濃縮熬煮：</strong>鍋中只放 <strong>2 L 水</strong> + 全部<strong>薑片 450–500 g</strong> + <strong>砂糖 600 g</strong>，小火煮滾 15 分鐘萃取香氣與薑辣素。</li>
+          <li><span class="step-badge">2</span><strong>過濾＋冷水稀釋：</strong>熄火濾除薑渣（可加檸檬汁），直接倒入 <strong>4 L 冰／冷過濾水</strong>稀釋成 6 L 基底液。</li>
+          <li><span class="step-badge">3</span><strong>溫度計確認：</strong>務必確認液溫已降至 <strong>30°C 以下</strong>，才能進入下一步接種！</li>
+        </ul>
+        <div class="callout-tip">
+          <strong>為什麼不能趁熱加菌？</strong>溫度超過 <strong>40°C</strong> 會使酵母菌酵素變性死亡，導致整批汽水完全沒有氣泡。
+        </div>
+      </div>
+    </div>
+    <div class="deck-footer">
+      <span class="dim2">04 · 階段二（上）：甜薑汁濃縮熬煮與快速降溫</span>
+      <span class="slide-number" data-current="5" data-total="10"></span>
+    </div>
+    <div class="notes">
+      進到課堂實作時，如果直接煮 6 公升的熱薑汁，等它自然放涼可能要花超過一小時，兩節課根本來不及！<br><br>
+      所以老師教大家一個超好用的<strong>「濃縮熬煮＋冷水稀釋法」</strong>：我們只用 2 公升的水把全部的薑和糖煮成濃縮薑茶，15 分鐘後濾掉薑渣，再直接倒進 4 公升的冰過濾水裡。這樣溫度瞬間就會降到 <strong>30°C 以下</strong>！<br><br>
+      請務必用溫度計量一下，確認降溫了再往下做，否則熱水會把剛剛辛苦養的酵母菌全部燙死喔。
+    </div>
+  </section>
+
+  <!-- 6. Stage 2B: Inoculation & Bottling -->
+  <section class="slide" data-title="05｜階段二（下）：接種與裝瓶 8 分滿守則">
+    <div class="split">
+      <div class="col-img anim-fade-right" data-anim="fade-right">
+        <figure class="img-frame contain">
+          <img src="images/06_inoculate_and_bottle.jpg" alt="濾出薑汁發酵種加入冷卻甜薑汁並分裝至碳酸寶特瓶留20%空間圖解">
+          <span class="img-tag">80% 裝瓶守則</span>
+        </figure>
+      </div>
+      <div class="col-text">
+        <p class="kicker">05 · STAGE 2B · INOCULATE &amp; BOTTLE</p>
+        <h2 class="h2">接種裝瓶與 8 分滿守則</h2>
+        <ul class="clean-list anim-stagger-list" data-anim-target>
+          <li><span class="step-badge">1</span><strong>過濾接種（約 1:12）：</strong>將活化發酵種濾出 <strong>500 mL 菌液</strong>，倒入已冷卻的 6 L 甜薑汁中充分攪拌均勻。</li>
+          <li><span class="step-badge">2</span><strong>分裝留 20% 空間：</strong>透過漏斗裝入 13 支 <strong>600 mL 碳酸 PET 瓶</strong>，每瓶裝至 <strong>8 分滿（約 480 mL）</strong>，旋緊瓶蓋。</li>
+          <li><span class="step-badge">3</span><strong>PET 瓶冷洗消毒：</strong>PET 瓶<strong>不可用熱水燙</strong>（防變形劣化），改用冷水洗淨並以冷開水或 75% 食品酒精潤洗晾乾。</li>
+        </ul>
+        <div class="callout-tip">
+          <strong>為什麼要留頂部空間？</strong>預留約 20% 氣體緩衝區，避免發酵產氣瞬間壓力飆升，開瓶時也較不易噴濺。
+        </div>
+      </div>
+    </div>
+    <div class="deck-footer">
+      <span class="dim2">05 · 階段二（下）：接種、裝瓶與 PET 瓶清潔守則</span>
+      <span class="slide-number" data-current="6" data-total="10"></span>
+    </div>
+    <div class="notes">
+      基底液確定降到 30°C 以下後，就把活化好的薑汁發酵種濾出約 500 mL 菌液倒進去拌勻，總量剛好約 6.5 公升，13 個人一人可以分到接近 500 mL。<br><br>
+      裝瓶時記得看圖右邊的重點：<strong>只裝到 8 分滿</strong>，瓶頸上方一定要留出 20% 的空氣當氣壓緩衝空間，接著把瓶蓋用力旋緊，讓酵母在密閉空間開始工作！<br><br>
+      另外，提醒大家 PET 寶特瓶耐熱只到 50–60°C，清洗時千萬不要用熱水燙，冷水洗淨再冷裝就非常安全。
+    </div>
+  </section>
+
+  <!-- 7. Secondary Fermentation & Chilling (Image Compare) -->
+  <section class="slide" data-title="06｜二次發酵監測與冷藏中止">
+    <p class="kicker">06 · MONITORING &amp; CHILLING</p>
+    <h2 class="h2">二次發酵（2–4 天）：捏瓶測壓 ⟶ 冷藏中止</h2>
+    <div class="cmp anim-stagger-list" data-anim-target>
+      <div class="before">
+        <p class="lbl"><span class="dot"></span>步驟 A｜室溫發酵與每日「捏瓶測壓」</p>
+        <figure class="img-frame contain">
+          <img src="images/07a_squeeze_test.jpg" alt="手捏寶特瓶測試發酵前後軟硬變化圖解">
+          <span class="img-tag">22–28°C 陰涼處</span>
+        </figure>
+        <p class="img-cap"><strong>判斷標準：</strong>剛裝瓶時瓶身微軟；2–3 天後用手按壓，當瓶身變得<strong>像市售未開瓶汽水一樣堅硬</strong>，代表產氣達標！</p>
+      </div>
+      <div class="after">
+        <p class="lbl"><span class="dot"></span>步驟 B｜達標立刻 4°C 冷藏中止發酵</p>
+        <figure class="img-frame contain">
+          <img src="images/07b_fridge_chill.jpg" alt="將發酵完成薑汁汽水放入冰箱4度C冷藏休眠酵母圖解">
+          <span class="img-tag">4°C 低溫休眠</span>
+        </figure>
+        <p class="img-cap"><strong>低溫抑菌：</strong>立刻移入 4°C 冰箱使酵母休眠，防止爆瓶與過度變酸。<em>進階做法：改用耐壓玻璃瓶時，可配 1 支小 PET 瓶當氣壓指示瓶。</em></p>
+      </div>
+    </div>
+    <div class="deck-footer">
+      <span class="dim2">06 · 二次發酵監測與冷藏中止</span>
+      <span class="slide-number" data-current="7" data-total="10"></span>
+    </div>
+    <div class="notes">
+      裝瓶之後，把瓶子放在陰涼、不要曬到太陽的地方靜置 2 到 4 天。這時候 PET 寶特瓶最大的優點就出現了：你不需要打開瓶蓋，只要每天用手<strong>捏捏看瓶身</strong>！<br><br>
+      一開始瓶子捏起來軟軟的；過兩三天，當你覺得它硬邦邦、跟超商剛買回來還沒開的可樂一樣硬，就代表裡面的二氧化碳氣壓已經足夠了。<br><br>
+      這時候一定要<strong>立刻放進 4°C 冰箱冷藏</strong>！低溫會讓酵母菌進入休眠狀態，停止繼續產氣，既不會爆瓶，也能把風味停留在最剛好的甜度與氣泡感。
+    </div>
+  </section>
+
+  <!-- 8. Microscope & Quantitative Observation -->
+  <section class="slide" data-title="07｜顯微觀察與量化數據記錄">
+    <div class="split">
+      <div class="col-img anim-fade-right" data-anim="fade-right">
+        <figure class="img-frame contain">
+          <img src="images/08_microscope_yeast.jpg" alt="400倍複式顯微鏡下酵母菌出芽生殖、pH試紙變色與氣球測氣圖解">
+          <span class="img-tag">400× 濕片觀察</span>
+        </figure>
+      </div>
+      <div class="col-text">
+        <p class="kicker">07 · OBSERVATION &amp; DATA</p>
+        <h2 class="h2">科學觀察與數據記錄任務</h2>
+        <ul class="clean-list anim-stagger-list" data-anim-target>
+          <li><strong>顯微觀察（400×）：</strong>吸取瓶底白色沉澱物製成濕片，尋找橢圓形酵母菌與正在進行的<strong>出芽生殖（Budding）</strong>。</li>
+          <li><strong>酸鹼度變化（pH）：</strong>比較第 0 天與第 3 天 pH 值，觀察碳酸溶解與乳酸發酵造成的酸化（約 pH 6.5 ⟶ 4.0）。</li>
+          <li><strong>產氣量量化：</strong>每日記錄瓶身硬度分級（1–5 級），或另設觀察瓶改套<strong>氣球</strong>測量圓周長變化。</li>
+          <li><strong>糖度消耗（選配）：</strong>以 Brix 糖度計追蹤糖度下降趨勢，對應酵母消耗糖分的速率。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="deck-footer">
+      <span class="dim2">07 · 生物顯微觀察與量化記錄</span>
+      <span class="slide-number" data-current="8" data-total="10"></span>
+    </div>
+    <div class="notes">
+      既然是生物實驗課，當然不能只做汽水，我們還要用科學工具收集證據！請各組在發酵前後完成這四項觀察：<br><br>
+      第一，從瓶底吸一滴乳白色的沉澱物做成玻片標本，用 400 倍顯微鏡找找看有沒有長出小芽的<strong>酵母菌出芽生殖</strong>。<br><br>
+      第二，用廣用試紙測發酵前後的 pH 值，看看溶液是不是真的變酸了；第三，記錄瓶身硬度或氣球膨脹的圓周長，把看不見的二氧化碳變成可以畫折線圖的數據！
+    </div>
+  </section>
+
+  <!-- 9. Inquiry Variables -->
+  <section class="slide" data-title="08｜變因探究：設計對照實驗">
+    <p class="kicker">08 · SCIENTIFIC INQUIRY</p>
+    <h2 class="h2">分組探究：控制變因與對照實驗設計</h2>
+    <div class="inq-grid anim-stagger-list" data-anim-target>
+      <div class="inq-card">
+        <div>
+          <h4>🧪 對照組｜無活菌驗證</h4>
+          <p>將薑汁發酵種先<strong>煮沸放涼</strong>再加入甜薑汁（或改用去皮煮熟生薑），觀察 3 天後是否還會產氣與酸化。</p>
+        </div>
+        <div class="inq-meta">驗證目標：證明氣泡與酸化確實來自活體微生物</div>
+      </div>
+      <div class="inq-card">
+        <div>
+          <h4>🦠 變因 A｜野生酵母 vs. 商業乾酵母</h4>
+          <p>比較自養「薑汁發酵種」與市售「烘焙乾酵母」的產氣速率、氣泡細緻度、沉澱量與風味差異。</p>
+        </div>
+        <div class="inq-meta">觀察重點：菌種純度與發酵動力學差異</div>
+      </div>
+      <div class="inq-card">
+        <div>
+          <h4>🌡️ 變因 B｜溫度對發酵速率的影響</h4>
+          <p>將同批裝瓶的薑汁汽水分別置於 <strong>4°C 冷藏</strong>、<strong>25°C 室溫</strong>與 <strong>35°C 恆溫箱</strong>，比較達標天數。</p>
+        </div>
+        <div class="inq-meta">對應概念：溫度如何影響細胞內酵素活性</div>
+      </div>
+      <div class="inq-card">
+        <div>
+          <h4>🍯 變因 C｜糖濃度或糖類種類</h4>
+          <p>設計 <strong>5% / 10% / 15%</strong> 糖度梯度，或比較白糖、二砂、黑糖與蜂蜜對產氣量與最終 pH 的影響。</p>
+        </div>
+        <div class="inq-meta">思考延伸：糖濃度太高時滲透壓會抑制酵母嗎？</div>
+      </div>
+    </div>
+    <div class="deck-footer">
+      <span class="dim2">08 · 延伸探究與控制變因設計</span>
+      <span class="slide-number" data-current="9" data-total="10"></span>
+    </div>
+    <div class="notes">
+      全班 13 人分成 3 到 4 組後，每一組除了製作標準配方，還可以挑一個有興趣的<strong>操縱變因</strong>來做對照實驗！<br><br>
+      例如一定要有一組做「把菌液煮沸」的負對照組，用來證明氣泡真的是活的酵母菌產生的；另外也可以比較不同溫度對酵素活性的影響，或是挑戰看看「糖加越多真的發酵越快嗎？」（提示大家回想滲透壓的概念喔！）
+    </div>
+  </section>
+
+  <!-- 10. Safety & Food Hygiene -->
+  <section class="slide" data-title="09｜實驗安全與食安檢核">
+    <div class="split flip">
+      <div class="col-img anim-fade-left" data-anim="fade-left">
+        <figure class="img-frame contain">
+          <img src="images/09_safety_check.jpg" alt="正確開瓶與三項危險警告（黴菌污染、非耐壓玻璃爆裂、熱水使塑膠瓶變形）對照圖解">
+          <span class="img-tag">安全最高原則</span>
+        </figure>
+      </div>
+      <div class="col-text">
+        <p class="kicker">09 · SAFETY &amp; HYGIENE</p>
+        <h2 class="h2">實驗安全與食安檢核</h2>
+        <ul class="clean-list anim-stagger-list" data-anim-target>
+          <li><strong>嚴防爆瓶：</strong>切勿使用非耐壓薄玻璃瓶（如醬菜罐）密閉發酵；開瓶前務必<strong>先冷藏降溫</strong>，並在洗手台上方緩慢旋開。</li>
+          <li><strong>PET 瓶不劣化守則：</strong>冷裝（&lt; 30°C）、避光陰涼處發酵、單次實驗後即回收，避免高溫與反覆刷洗藏菌。</li>
+          <li><strong>雜菌辨識（不飲用）：</strong>若液面出現<strong>毛絨狀黴菌（綠／黑／白毛）</strong>、<strong>腐臭味</strong>或液體黏稠拉絲，請直接倒棄。</li>
+          <li><strong>微量酒精提醒：</strong>發酵時間控制在 <strong>2–3 天內</strong>並即時冷藏（酒精度 &lt; 0.5%），或依校規僅作科學觀察。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="deck-footer">
+      <span class="dim2">09 · 實驗安全與食安檢核 · 完成！</span>
+      <span class="slide-number" data-current="10" data-total="10"></span>
+    </div>
+    <div class="notes">
+      最後一頁是今天最重要的一關：<strong>安全與食安檢核</strong>！請大家務必看清楚右邊的三個紅叉叉：<br><br>
+      第一，如果看到液面長出毛茸茸的黴菌或聞起來臭臭的，絕對不能喝，直接倒掉；第二，千萬不要用一般的薄玻璃醬菜罐來密閉發酵，氣壓太大會爆裂；第三，PET 瓶絕對不能裝熱水或拿去曬太陽。<br><br>
+      只要遵守冷裝、留 8 分滿、捏硬就冰冰箱這三個原則，大家都能安全又成功地完成這場好玩的發酵科學實驗！準備好就開始動手吧！
+    </div>
+  </section>
+
+</div>
+<script src="../assets/runtime.js"></script>
+</body>
+</html>

@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DNA Extraction</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #1e293b;
+      --ink-muted: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      /* Single-color flat fills */
+      --kiwi: #84cc16;
+      --water: #38bdf8;
+      --soap: #f59e0b;
+      --salt: #818cf8;
+      --enzyme: #fb923c;
+      --ethanol: #7dd3fc;
+      --gauze: #fef3c7;
+      --glass: #f1f5f9;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: "Inter", "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      width: 100vw;
+      padding: clamp(14px, 2vh, 26px) clamp(18px, 2.5vw, 36px);
+      gap: clamp(14px, 2vh, 24px);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-icon {
+      width: clamp(42px, 4.5vh, 56px);
+      height: clamp(42px, 4.5vh, 56px);
+      border-radius: 14px;
+      background: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 68%;
+      height: 68%;
+    }
+
+    .main-title {
+      font-size: clamp(1.85rem, 3.6vw, 3.1rem);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .main-title .zh-title {
+      font-size: clamp(1.35rem, 2.3vw, 2.05rem);
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    /* Main 2-column layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: clamp(230px, 22vw, 320px) 1fr;
+      gap: clamp(16px, 2.2vw, 28px);
+      min-height: 0;
+    }
+
+    /* Left sidebar with 4 step buttons */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.8vh, 18px);
+      justify-content: center;
+    }
+
+    .step-btn {
+      appearance: none;
+      border: 3px solid var(--border);
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      padding: clamp(14px, 2.2vh, 24px) clamp(16px, 1.8vw, 24px);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--ink);
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: var(--shadow-sm);
+      width: 100%;
+    }
+
+    .step-btn:hover {
+      transform: translateX(4px);
+      border-color: var(--border-strong);
+    }
+
+    .step-btn:focus-visible {
+      outline: 4px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .step-btn[aria-selected="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+      transform: translateX(8px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .step-num {
+      width: clamp(40px, 4.2vh, 52px);
+      height: clamp(40px, 4.2vh, 52px);
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 2px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: clamp(1.2rem, 2vh, 1.6rem);
+      font-weight: 900;
+      color: var(--ink);
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .step-btn[aria-selected="true"] .step-num {
+      background: var(--kiwi);
+      border-color: var(--kiwi);
+      color: var(--ink);
+    }
+
+    .step-btn[data-step="2"][aria-selected="true"] .step-num { background: var(--water); border-color: var(--water); }
+    .step-btn[data-step="3"][aria-selected="true"] .step-num { background: var(--soap); border-color: var(--soap); }
+    .step-btn[data-step="4"][aria-selected="true"] .step-num { background: var(--ethanol); border-color: var(--ethanol); }
+
+    .step-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: clamp(1.2rem, 1.95vw, 1.75rem);
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.1;
+    }
+
+    .step-zh {
+      font-size: clamp(0.95rem, 1.25vw, 1.18rem);
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .step-btn[aria-selected="true"] .step-zh {
+      color: #cbd5e1;
+    }
+
+    /* Right main display stage */
+    .stage {
+      background: var(--surface);
+      border: 3px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      padding: clamp(20px, 3vh, 34px) clamp(24px, 3vw, 42px);
+    }
+
+    .panel {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      min-height: 0;
+    }
+
+    .panel.active {
+      display: flex;
+      animation: panelFade 0.28s ease-out;
+    }
+
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .stage-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: clamp(12px, 2vh, 22px);
+      flex-shrink: 0;
+    }
+
+    .step-subtitle {
+      font-size: clamp(1.75rem, 3vw, 2.65rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .step-subtitle .zh-sub {
+      font-size: clamp(1.3rem, 2.1vw, 1.9rem);
+      font-weight: 800;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .subtitle-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 3px solid var(--ink);
+    }
+
+    .replay-btn {
+      appearance: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 3px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.25s ease, background-color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .replay-btn:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+      transform: rotate(-45deg);
+    }
+
+    .replay-btn:active {
+      transform: rotate(-180deg) scale(0.94);
+    }
+
+    /* Stage canvas layouts */
+    .visual-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      width: 100%;
+    }
+
+    /* Step 1: 2-stage flow */
+    .flow-two {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(12px, 2vw, 28px);
+      width: 100%;
+      height: 100%;
+      max-height: 680px;
+    }
+
+    .scene-card {
+      background: var(--surface-soft);
+      border: 3px solid var(--border);
+      border-radius: var(--radius-md);
+      height: 100%;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 2vh, 24px);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scene-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 480px;
+      display: block;
+    }
+
+    /* Reagent pill tags */
+    .reagent-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border-radius: var(--radius-pill);
+      border: 3px solid var(--ink);
+      background: #ffffff;
+      font-size: clamp(1.15rem, 1.8vw, 1.65rem);
+      font-weight: 900;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .reagent-pill .swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      flex-shrink: 0;
+    }
+
+    .reagent-pill .unit {
+      color: var(--accent);
+    }
+
+    /* Flow arrow */
+    .flow-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .flow-arrow svg {
+      width: clamp(44px, 4.5vw, 72px);
+      height: auto;
+    }
+
+    /* Step 2: Single centered hero */
+    .hero-card {
+      background: var(--surface-soft);
+      border: 3px solid var(--border);
+      border-radius: var(--radius-md);
+      height: 100%;
+      width: 100%;
+      max-width: 920px;
+      max-height: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 2.5vh, 28px);
+      position: relative;
+    }
+
+    .hero-card svg {
+      width: 100%;
+      height: 100%;
+      max-height: 600px;
+    }
+
+    /* Step 3: 3 horizontal cards with arrows & bottom-right 5 min clock */
+    .flow-three {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(8px, 1.1vw, 16px);
+      width: 100%;
+      height: 100%;
+      max-height: 680px;
+    }
+
+    .flow-three .flow-arrow svg {
+      width: clamp(28px, 3vw, 48px);
+    }
+
+    .lysis-card {
+      background: var(--surface-soft);
+      border: 3px solid var(--border);
+      border-radius: var(--radius-md);
+      height: 100%;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(12px, 1.8vh, 20px) clamp(8px, 1vw, 14px) clamp(54px, 6.5vh, 68px);
+      position: relative;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+
+    .lysis-card:hover {
+      border-color: var(--ink);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lysis-card.highlight {
+      border-color: var(--ink);
+      background: #ffffff;
+    }
+
+    .lysis-card .reagent-pill {
+      font-size: clamp(0.9rem, 1.25vw, 1.28rem);
+      padding: 7px 14px;
+      gap: 7px;
+      max-width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+      white-space: normal;
+      text-align: center;
+    }
+
+    .lysis-card .reagent-pill .swatch {
+      width: 14px;
+      height: 14px;
+    }
+
+    .lysis-svg {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      max-height: 360px;
+    }
+
+    /* Bottom-right 5 min clock badge */
+    .clock-badge {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px 6px 10px;
+      border-radius: var(--radius-pill);
+      background: #ffffff;
+      border: 2.5px solid var(--ink);
+      font-size: clamp(1rem, 1.35vw, 1.28rem);
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .clock-badge svg {
+      width: 26px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    /* Step 4: Precipitate layout */
+    .flow-precipitate {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) auto minmax(0, 0.95fr);
+      align-items: center;
+      gap: clamp(10px, 1.6vw, 24px);
+      width: 100%;
+      height: 100%;
+      max-height: 680px;
+    }
+
+    .stopwatch-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .stopwatch-svg {
+      width: clamp(72px, 7.5vw, 110px);
+      height: auto;
+    }
+
+    .per-person-badge {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .person-tube-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .person-tube-item .ic-person {
+      width: 22px;
+      height: 22px;
+    }
+
+    .person-tube-item .ic-tube {
+      width: 18px;
+      height: 24px;
+    }
+
+    /* ===================== SVG Animations ===================== */
+    .anim-pestle {
+      transform-origin: 185px 155px;
+      animation: pestleCrush 2.2s ease-in-out infinite;
+    }
+    @keyframes pestleCrush {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      35% { transform: translate(-8px, 18px) rotate(-10deg); }
+      55% { transform: translate(4px, 14px) rotate(6deg); }
+      75% { transform: translate(-4px, 18px) rotate(-6deg); }
+    }
+
+    .anim-kiwi-drop {
+      animation: kiwiBob 2.2s ease-in-out infinite;
+    }
+    @keyframes kiwiBob {
+      0%, 100% { transform: translateY(0); }
+      40% { transform: translateY(8px); }
+    }
+
+    .anim-stream {
+      stroke-dasharray: 14 10;
+      animation: streamFlow 0.9s linear infinite;
+    }
+    @keyframes streamFlow {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .anim-drip-1 {
+      animation: dripFall 1.5s ease-in infinite;
+    }
+    .anim-drip-2 {
+      animation: dripFall 1.5s ease-in 0.75s infinite;
+    }
+    @keyframes dripFall {
+      0% { transform: translateY(0); opacity: 0; }
+      15% { opacity: 1; }
+      85% { transform: translateY(88px); opacity: 1; }
+      100% { transform: translateY(96px); opacity: 0; }
+    }
+
+    .anim-stir {
+      transform-origin: 150px 210px;
+      animation: stirRod 1.8s ease-in-out infinite;
+    }
+    @keyframes stirRod {
+      0%, 100% { transform: rotate(-10deg) translateX(-6px); }
+      50% { transform: rotate(10deg) translateX(6px); }
+    }
+
+    .anim-drop-soap {
+      animation: smallDrop 1.6s ease-in infinite;
+    }
+    @keyframes smallDrop {
+      0% { transform: translateY(0); opacity: 0; }
+      20% { opacity: 1; }
+      85% { transform: translateY(62px); opacity: 1; }
+      100% { transform: translateY(68px); opacity: 0; }
+    }
+
+    .anim-powder {
+      animation: powderFall 1.8s ease-in infinite;
+    }
+    @keyframes powderFall {
+      0% { transform: translateY(-6px); opacity: 0; }
+      20% { opacity: 1; }
+      85% { transform: translateY(58px); opacity: 1; }
+      100% { transform: translateY(66px); opacity: 0; }
+    }
+
+    .anim-clock-hand {
+      transform-origin: 16px 16px;
+      animation: clockTick 6s linear infinite;
+    }
+    @keyframes clockTick {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .anim-stopwatch-hand {
+      transform-origin: 50px 58px;
+      animation: stopwatchTick 4s linear infinite;
+    }
+    @keyframes stopwatchTick {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .anim-dna-float {
+      animation: dnaFloat 2.8s ease-in-out infinite;
+    }
+    @keyframes dnaFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .anim-bubble-1 {
+      animation: bubbleRise 2.2s ease-out infinite;
+    }
+    .anim-bubble-2 {
+      animation: bubbleRise 2.2s ease-out 0.9s infinite;
+    }
+    @keyframes bubbleRise {
+      0% { transform: translateY(10px); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translateY(-28px); opacity: 0; }
+    }
+
+    /* Responsive fallback for narrower screens / portrait tablets */
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+      .sidebar {
+        flex-direction: row;
+        gap: 10px;
+      }
+      .step-btn {
+        padding: 10px 12px;
+        gap: 10px;
+        justify-content: center;
+      }
+      .step-btn:hover,
+      .step-btn[aria-selected="true"] {
+        transform: translateY(-2px);
+      }
+      .step-label {
+        font-size: 1rem;
+      }
+      .step-num {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Main Title -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M14 6C14 16 34 16 34 24C34 32 14 32 14 42" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+            <path d="M34 6C34 16 14 16 14 24C14 32 34 32 34 42" stroke="#84CC16" stroke-width="4" stroke-linecap="round"/>
+            <line x1="17" y1="12" x2="31" y2="12" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+            <line x1="17" y1="36" x2="31" y2="36" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h1 class="main-title">DNA Extraction <span class="zh-title">DNA 粗萃取</span></h1>
+      </div>
+    </header>
+
+    <!-- Main 2-Column Workspace -->
+    <main class="workspace">
+      <!-- Left 4 Navigation Buttons -->
+      <nav class="sidebar" role="tablist" aria-orientation="vertical" aria-label="DNA Extraction">
+        <button class="step-btn" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" data-step="1" tabindex="0">
+          <span class="step-num">1</span>
+          <span class="step-label">Grinding<span class="step-zh">磨碎</span></span>
+        </button>
+        <button class="step-btn" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" data-step="2" tabindex="-1">
+          <span class="step-num">2</span>
+          <span class="step-label">Filtration<span class="step-zh">過濾</span></span>
+        </button>
+        <button class="step-btn" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" data-step="3" tabindex="-1">
+          <span class="step-num">3</span>
+          <span class="step-label">Lysis<span class="step-zh">裂解</span></span>
+        </button>
+        <button class="step-btn" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" data-step="4" tabindex="-1">
+          <span class="step-num">4</span>
+          <span class="step-label">Precipitate<span class="step-zh">析出</span></span>
+        </button>
+      </nav>
+
+      <!-- Right Interactive Stage -->
+      <section class="stage">
+
+        <!-- ==================== STEP 1: GRINDING ==================== -->
+        <div class="panel active" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+          <div class="stage-top">
+            <h2 class="step-subtitle">
+              <span class="subtitle-dot" style="background: var(--kiwi);"></span>
+              1. Grinding <span class="zh-sub">磨碎</span>
+            </h2>
+            <button class="replay-btn" type="button" aria-label="Replay" data-replay="panel-1">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="visual-area">
+            <div class="flow-two">
+              <!-- Scene 1A: Kiwi in Mortar & Pestle -->
+              <div class="scene-card">
+                <div class="reagent-pill">
+                  <span class="swatch" style="background: var(--kiwi);"></span>
+                  <span>Kiwi</span>
+                </div>
+                <svg class="scene-svg" viewBox="0 0 340 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Kiwi slice dropping -->
+                  <g class="anim-kiwi-drop">
+                    <ellipse cx="115" cy="76" rx="44" ry="30" fill="#84CC16" stroke="#1E293B" stroke-width="4"/>
+                    <ellipse cx="115" cy="76" rx="16" ry="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+                    <!-- Seeds -->
+                    <circle cx="92" cy="70" r="2.6" fill="#1E293B"/>
+                    <circle cx="96" cy="84" r="2.6" fill="#1E293B"/>
+                    <circle cx="115" cy="58" r="2.6" fill="#1E293B"/>
+                    <circle cx="115" cy="94" r="2.6" fill="#1E293B"/>
+                    <circle cx="136" cy="70" r="2.6" fill="#1E293B"/>
+                    <circle cx="134" cy="84" r="2.6" fill="#1E293B"/>
+                  </g>
+
+                  <!-- Pestle (single-color fill) -->
+                  <g class="anim-pestle">
+                    <path d="M236 62C246 68 248 82 240 94L194 176C188 186 172 190 162 182C152 174 154 158 164 148L216 70C222 60 228 58 236 62Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+                  </g>
+
+                  <!-- Crushed Kiwi Pulp inside mortar -->
+                  <path d="M84 186C110 172 135 190 170 178C205 166 232 184 256 186L242 222H98L84 186Z" fill="#84CC16" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+
+                  <!-- Mortar Bowl (single-color fill) -->
+                  <path d="M64 180H276C276 238 234 276 170 276C106 276 64 238 64 180Z" fill="#E2E8F0" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+                  <!-- Mortar Rim -->
+                  <rect x="54" y="168" width="232" height="18" rx="9" fill="#E2E8F0" stroke="#1E293B" stroke-width="4.5"/>
+                  <!-- Mortar Base -->
+                  <path d="M122 272H218L228 292H112L122 272Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <!-- Arrow -->
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 72 48" fill="none">
+                  <path d="M6 24H58M58 24L42 10M58 24L42 38" stroke="#1E293B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <!-- Scene 1B: Add 100 mL Distilled Water -->
+              <div class="scene-card">
+                <div class="reagent-pill">
+                  <span class="swatch" style="background: var(--water);"></span>
+                  <span class="unit">100 mL</span>
+                  <span>dH₂O</span>
+                </div>
+                <svg class="scene-svg" viewBox="0 0 340 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Tilted Graduated Cylinder -->
+                  <g transform="translate(215 78) rotate(-52)">
+                    <!-- Water inside cylinder -->
+                    <rect x="-24" y="-12" width="48" height="72" rx="4" fill="#38BDF8"/>
+                    <!-- Cylinder glass outline -->
+                    <path d="M-26 -58V58C-26 62 -22 64 -18 64H18C22 64 26 62 26 58V-58" stroke="#1E293B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Spout -->
+                    <path d="M-32 -58H30" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Graduation ticks -->
+                    <line x1="8" y1="-34" x2="24" y2="-34" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="12" y1="-14" x2="24" y2="-14" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="8" y1="6" x2="24" y2="6" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="12" y1="26" x2="24" y2="26" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="8" y1="46" x2="24" y2="46" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Pouring Water Stream -->
+                  <path d="M168 62C150 96 150 132 150 184" stroke="#38BDF8" stroke-width="10" stroke-linecap="round"/>
+                  <path class="anim-stream" d="M168 62C150 96 150 132 150 184" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+
+                  <!-- Water + Kiwi mixture inside mortar -->
+                  <path d="M74 182H246L234 218H86L74 182Z" fill="#84CC16" stroke="#1E293B" stroke-width="3.5"/>
+                  <path d="M90 176C116 168 140 184 168 176C196 168 216 182 234 176" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+
+                  <!-- Mortar Bowl -->
+                  <path d="M56 182H264C264 238 224 276 160 276C96 276 56 238 56 182Z" fill="#E2E8F0" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+                  <rect x="46" y="170" width="228" height="18" rx="9" fill="#E2E8F0" stroke="#1E293B" stroke-width="4.5"/>
+                  <path d="M112 272H208L218 292H102L112 272Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== STEP 2: FILTRATION ==================== -->
+        <div class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2">
+          <div class="stage-top">
+            <h2 class="step-subtitle">
+              <span class="subtitle-dot" style="background: var(--water);"></span>
+              2. Filtration <span class="zh-sub">過濾</span>
+            </h2>
+            <button class="replay-btn" type="button" aria-label="Replay" data-replay="panel-2">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="visual-area">
+            <div class="hero-card">
+              <svg viewBox="0 0 640 460" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Tilted Mortar pouring juice -->
+                <g transform="translate(215 74) rotate(36)">
+                  <path d="M-64 0H64C64 38 38 62 0 62C-38 62 -64 38 -64 0Z" fill="#E2E8F0" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+                  <rect x="-70" y="-10" width="140" height="14" rx="7" fill="#E2E8F0" stroke="#1E293B" stroke-width="4.5"/>
+                  <path d="M-44 -10H48C48 10 24 20 0 20C-24 20 -44 10 -44 -10Z" fill="#84CC16"/>
+                </g>
+
+                <!-- Pouring green juice stream -->
+                <path d="M272 108C296 128 312 152 316 190" stroke="#84CC16" stroke-width="14" stroke-linecap="round"/>
+                <path class="anim-stream" d="M272 108C296 128 312 152 316 190" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+
+                <!-- Funnel -->
+                <path d="M222 184H418L340 278V316H300V278L222 184Z" fill="#F1F5F9" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+
+                <!-- Gauze cloth draped over funnel (single-color fill + mesh lines) -->
+                <path d="M198 192C206 176 226 174 242 180L320 244L398 180C414 174 434 176 442 192L428 212C412 200 400 202 388 214L320 264L252 214C240 202 228 200 212 212L198 192Z" fill="#FEF3C7" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+                <!-- Gauze mesh crosshatch inside funnel -->
+                <path d="M256 194L320 244L384 194" stroke="#1E293B" stroke-width="2.5" stroke-dasharray="6 6"/>
+                <path d="M282 188L320 218L358 188" stroke="#1E293B" stroke-width="2.5" stroke-dasharray="6 6"/>
+                <!-- Pulp retained on gauze -->
+                <ellipse cx="320" cy="196" rx="34" ry="12" fill="#84CC16" stroke="#1E293B" stroke-width="3.5"/>
+                <circle cx="308" cy="196" r="2.5" fill="#1E293B"/>
+                <circle cx="324" cy="192" r="2.5" fill="#1E293B"/>
+                <circle cx="334" cy="199" r="2.5" fill="#1E293B"/>
+
+                <!-- Dripping green filtrate drops -->
+                <g class="anim-drip-1">
+                  <path d="M320 318C320 318 330 332 330 339C330 344.5 325.5 349 320 349C314.5 349 310 344.5 310 339C310 332 320 318 320 318Z" fill="#84CC16" stroke="#1E293B" stroke-width="3.2"/>
+                </g>
+                <g class="anim-drip-2">
+                  <path d="M320 318C320 318 330 332 330 339C330 344.5 325.5 349 320 349C314.5 349 310 344.5 310 339C310 332 320 318 320 318Z" fill="#84CC16" stroke="#1E293B" stroke-width="3.2"/>
+                </g>
+
+                <!-- 250 mL Beaker -->
+                <!-- Green Filtrate inside beaker -->
+                <path d="M238 378H402V420C402 428 396 434 388 434H252C244 434 238 428 238 420V378Z" fill="#84CC16"/>
+                <line x1="238" y1="378" x2="402" y2="378" stroke="#1E293B" stroke-width="3.5"/>
+                <!-- Beaker glass outline -->
+                <path d="M222 288L236 300V420C236 430 244 438 254 438H386C396 438 404 430 404 420V288H222Z" stroke="#1E293B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- Beaker ticks -->
+                <line x1="372" y1="322" x2="402" y2="322" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="382" y1="352" x2="402" y2="352" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="372" y1="382" x2="402" y2="382" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                <line x1="382" y1="412" x2="402" y2="412" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+
+                <!-- 250 mL marking directly on the beaker -->
+                <text x="304" y="416" text-anchor="middle" font-size="26" font-weight="900" fill="#1E293B">250 mL</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== STEP 3: LYSIS ==================== -->
+        <div class="panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3">
+          <div class="stage-top">
+            <h2 class="step-subtitle">
+              <span class="subtitle-dot" style="background: var(--soap);"></span>
+              3. Lysis <span class="zh-sub">裂解</span>
+            </h2>
+            <button class="replay-btn" type="button" aria-label="Replay" data-replay="panel-3">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="visual-area">
+            <div class="flow-three">
+              <!-- Card 3A: 5 mL Dish Soap + Stir + 5 min -->
+              <div class="lysis-card" data-lysis="1">
+                <div class="reagent-pill">
+                  <span class="swatch" style="background: var(--soap);"></span>
+                  <span class="unit">5 mL</span>
+                  <span>Dish Soap</span>
+                </div>
+
+                <svg class="lysis-svg" viewBox="0 0 260 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Dish Soap Bottle tilted -->
+                  <g transform="translate(86 58) rotate(38)">
+                    <rect x="-24" y="-34" width="48" height="62" rx="12" fill="#F59E0B" stroke="#1E293B" stroke-width="4"/>
+                    <rect x="-10" y="-48" width="20" height="14" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+                    <path d="M-4 -48L0 -58L4 -48" fill="#1E293B"/>
+                  </g>
+                  <!-- Falling Soap Drop -->
+                  <g class="anim-drop-soap">
+                    <path d="M116 94C116 94 124 106 124 111C124 115.5 120.5 119 116 119C111.5 119 108 115.5 108 111C108 106 116 94 116 94Z" fill="#F59E0B" stroke="#1E293B" stroke-width="3"/>
+                  </g>
+
+                  <!-- Stirring Rod -->
+                  <g class="anim-stir">
+                    <line x1="176" y1="84" x2="136" y2="232" stroke="#94A3B8" stroke-width="8" stroke-linecap="round"/>
+                    <line x1="176" y1="84" x2="136" y2="232" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Liquid in beaker -->
+                  <path d="M68 184H192V238C192 246 186 252 178 252H82C74 252 68 246 68 238V184Z" fill="#84CC16"/>
+                  <!-- Bubbles -->
+                  <circle class="anim-bubble-1" cx="106" cy="196" r="7" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+                  <circle class="anim-bubble-2" cx="152" cy="202" r="5.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+
+                  <!-- Beaker outline -->
+                  <path d="M56 142L68 152V238C68 246 74 252 82 252H178C186 252 192 246 192 238V142H56Z" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+                  <line x1="68" y1="184" x2="192" y2="184" stroke="#1E293B" stroke-width="3"/>
+                </svg>
+
+                <div class="clock-badge">
+                  <svg viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="13" fill="#FEF3C7" stroke="#1E293B" stroke-width="2.8"/>
+                    <line x1="16" y1="16" x2="16" y2="9" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/>
+                    <line class="anim-clock-hand" x1="16" y1="16" x2="22" y2="16" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="16" cy="16" r="2" fill="#1E293B"/>
+                  </svg>
+                  <span>5 min</span>
+                </div>
+              </div>
+
+              <!-- Arrow 1 -->
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 48 36" fill="none">
+                  <path d="M4 18H40M40 18L28 7M40 18L28 29" stroke="#1E293B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <!-- Card 3B: 5 M NaCl + 5 min -->
+              <div class="lysis-card" data-lysis="2">
+                <div class="reagent-pill">
+                  <span class="swatch" style="background: var(--salt);"></span>
+                  <span class="unit">5 M</span>
+                  <span>NaCl</span>
+                </div>
+
+                <svg class="lysis-svg" viewBox="0 0 260 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Salt Flask tilted -->
+                  <g transform="translate(158 58) rotate(-42)">
+                    <path d="M-12 -46H12V-20L32 24C34 30 30 36 22 36H-22C-30 36 -34 30 -32 24L-12 -20V-46Z" fill="#818CF8" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+                    <line x1="-16" y1="-46" x2="16" y2="-46" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Pouring NaCl stream -->
+                  <path d="M126 74C116 102 116 132 116 184" stroke="#818CF8" stroke-width="9" stroke-linecap="round"/>
+                  <path class="anim-stream" d="M126 74C116 102 116 132 116 184" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+
+                  <!-- Liquid in beaker -->
+                  <path d="M68 180H192V238C192 246 186 252 178 252H82C74 252 68 246 68 238V180Z" fill="#84CC16"/>
+                  <!-- Gentle swirl -->
+                  <path d="M92 214C112 204 148 224 168 214" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+
+                  <!-- Beaker outline -->
+                  <path d="M56 142L68 152V238C68 246 74 252 82 252H178C186 252 192 246 192 238V142H56Z" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+                  <line x1="68" y1="180" x2="192" y2="180" stroke="#1E293B" stroke-width="3"/>
+                </svg>
+
+                <div class="clock-badge">
+                  <svg viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="13" fill="#E0E7FF" stroke="#1E293B" stroke-width="2.8"/>
+                    <line x1="16" y1="16" x2="16" y2="9" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/>
+                    <line class="anim-clock-hand" x1="16" y1="16" x2="22" y2="16" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="16" cy="16" r="2" fill="#1E293B"/>
+                  </svg>
+                  <span>5 min</span>
+                </div>
+              </div>
+
+              <!-- Arrow 2 -->
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 48 36" fill="none">
+                  <path d="M4 18H40M40 18L28 7M40 18L28 29" stroke="#1E293B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <!-- Card 3C: 1 spoon Meat Tenderizer + 5 min -->
+              <div class="lysis-card" data-lysis="3">
+                <div class="reagent-pill">
+                  <span class="swatch" style="background: var(--enzyme);"></span>
+                  <span class="unit">1 spoon</span>
+                  <span>木瓜嫩精</span>
+                </div>
+
+                <svg class="lysis-svg" viewBox="0 0 260 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Tilted Measuring Spoon -->
+                  <g transform="translate(152 68) rotate(-22)">
+                    <line x1="0" y1="0" x2="66" y2="0" stroke="#1E293B" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M-40 -4H4C4 14 -6 22 -18 22C-30 22 -40 14 -40 -4Z" fill="#CBD5E1" stroke="#1E293B" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Powder mound on spoon -->
+                    <path d="M-34 -4C-28 -18 -8 -18 -2 -4H-34Z" fill="#FB923C" stroke="#1E293B" stroke-width="3.2" stroke-linejoin="round"/>
+                  </g>
+
+                  <!-- Falling Tenderizer Powder Dots -->
+                  <g class="anim-powder">
+                    <circle cx="118" cy="100" r="4.5" fill="#FB923C" stroke="#1E293B" stroke-width="2"/>
+                    <circle cx="134" cy="112" r="4" fill="#FB923C" stroke="#1E293B" stroke-width="2"/>
+                    <circle cx="124" cy="126" r="4.5" fill="#FB923C" stroke="#1E293B" stroke-width="2"/>
+                    <circle cx="138" cy="138" r="3.5" fill="#FB923C" stroke="#1E293B" stroke-width="2"/>
+                  </g>
+
+                  <!-- Liquid in beaker -->
+                  <path d="M68 176H192V238C192 246 186 252 178 252H82C74 252 68 246 68 238V176Z" fill="#84CC16"/>
+                  <!-- Dispersed enzyme specks -->
+                  <circle cx="104" cy="210" r="4" fill="#FB923C"/>
+                  <circle cx="136" cy="224" r="4" fill="#FB923C"/>
+                  <circle cx="158" cy="204" r="4" fill="#FB923C"/>
+
+                  <!-- Beaker outline -->
+                  <path d="M56 142L68 152V238C68 246 74 252 82 252H178C186 252 192 246 192 238V142H56Z" stroke="#1E293B" stroke-width="4.5" stroke-linejoin="round"/>
+                  <line x1="68" y1="176" x2="192" y2="176" stroke="#1E293B" stroke-width="3"/>
+                </svg>
+
+                <div class="clock-badge">
+                  <svg viewBox="0 0 32 32" fill="none">
+                    <circle cx="16" cy="16" r="13" fill="#FFEDD5" stroke="#1E293B" stroke-width="2.8"/>
+                    <line x1="16" y1="16" x2="16" y2="9" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/>
+                    <line class="anim-clock-hand" x1="16" y1="16" x2="22" y2="16" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+                    <circle cx="16" cy="16" r="2" fill="#1E293B"/>
+                  </svg>
+                  <span>5 min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== STEP 4: PRECIPITATE ==================== -->
+        <div class="panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4">
+          <div class="stage-top">
+            <h2 class="step-subtitle">
+              <span class="subtitle-dot" style="background: var(--ethanol);"></span>
+              4. Precipitate <span class="zh-sub">析出</span>
+            </h2>
+            <button class="replay-btn" type="button" aria-label="Replay" data-replay="panel-4">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="visual-area">
+            <div class="flow-precipitate">
+              <!-- Scene 4A: 5 mL mixture + 2x 95% Ice-Cold Ethanol along wall -->
+              <div class="scene-card">
+                <div class="reagent-pill">
+                  <span class="swatch" style="background: var(--ethanol);"></span>
+                  <span class="unit">2×</span>
+                  <span>95% Cold Ethanol</span>
+                </div>
+
+                <svg class="scene-svg" viewBox="0 0 360 330" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Snowflake icon next to ethanol bottle -->
+                  <g transform="translate(292 48)" stroke="#38BDF8" stroke-width="3.2" stroke-linecap="round">
+                    <line x1="0" y1="-16" x2="0" y2="16"/>
+                    <line x1="-14" y1="-8" x2="14" y2="8"/>
+                    <line x1="-14" y1="8" x2="14" y2="-8"/>
+                  </g>
+
+                  <!-- Tilted Ethanol Bottle pouring along inner wall -->
+                  <g transform="translate(254 74) rotate(-118)">
+                    <rect x="-22" y="-22" width="44" height="62" rx="10" fill="#7DD3FC" stroke="#1E293B" stroke-width="4"/>
+                    <rect x="-9" y="-40" width="18" height="18" rx="3" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+                  </g>
+
+                  <!-- Tilted Test Tube (rotated +24 deg) -->
+                  <g transform="translate(152 198) rotate(24)">
+                    <!-- Ethanol pouring gently down the right inner wall -->
+                    <path d="M18 -114V16" stroke="#7DD3FC" stroke-width="8" stroke-linecap="round"/>
+                    <path class="anim-stream" d="M18 -114V16" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+
+                    <!-- Top ethanol layer starting to build -->
+                    <rect x="-26" y="-2" width="52" height="28" fill="#7DD3FC"/>
+
+                    <!-- Bottom 5 mL green mixture -->
+                    <path d="M-26 26H26V76C26 90 14 102 0 102C-14 102 -26 90 -26 76V26Z" fill="#84CC16"/>
+                    <line x1="-26" y1="26" x2="26" y2="26" stroke="#1E293B" stroke-width="3"/>
+
+                    <!-- Test Tube glass outline -->
+                    <path d="M-28 -110V76C-28 92 -16 104 0 104C16 104 28 92 28 76V-110" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+                    <line x1="-34" y1="-110" x2="34" y2="-110" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- 5 mL pointer label for bottom mixture -->
+                  <line x1="108" y1="252" x2="86" y2="252" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>
+                  <rect x="14" y="230" width="76" height="44" rx="22" fill="#FFFFFF" stroke="#1E293B" stroke-width="3.5"/>
+                  <text x="52" y="260" text-anchor="middle" font-size="22" font-weight="900" fill="#1E293B">5 mL</text>
+                </svg>
+              </div>
+
+              <!-- Center: Arrow with Stopwatch in the middle -->
+              <div class="stopwatch-arrow">
+                <svg class="stopwatch-svg" viewBox="0 0 100 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Top crown button -->
+                  <rect x="42" y="6" width="16" height="10" rx="3" fill="#CBD5E1" stroke="#1E293B" stroke-width="3.5"/>
+                  <line x1="50" y1="16" x2="50" y2="24" stroke="#1E293B" stroke-width="4"/>
+                  <!-- Side trigger button -->
+                  <line x1="76" y1="24" x2="84" y2="18" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+                  <!-- Stopwatch Body -->
+                  <circle cx="50" cy="58" r="34" fill="#FFFFFF" stroke="#1E293B" stroke-width="4.5"/>
+                  <circle cx="50" cy="58" r="26" fill="#F1F5F9"/>
+                  <!-- Ticks -->
+                  <line x1="50" y1="30" x2="50" y2="36" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="78" y1="58" x2="72" y2="58" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="50" y1="86" x2="50" y2="80" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="22" y1="58" x2="28" y2="58" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                  <!-- Moving Stopwatch Hand -->
+                  <line class="anim-stopwatch-hand" x1="50" y1="58" x2="50" y2="36" stroke="#0F766E" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="50" cy="58" r="4.5" fill="#1E293B"/>
+                </svg>
+
+                <svg width="78" height="36" viewBox="0 0 78 36" fill="none" aria-hidden="true">
+                  <path d="M6 18H68M68 18L54 6M68 18L54 30" stroke="#1E293B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <!-- Scene 4B: Stratified Test Tube with White DNA Layer + 6x (person + tube) badge -->
+              <div class="scene-card" style="padding-bottom: 86px;">
+                <svg class="scene-svg" viewBox="0 0 300 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Upright Test Tube -->
+                  <g transform="translate(120 165)">
+                    <!-- Top 2x Ethanol Layer -->
+                    <rect x="-32" y="-76" width="64" height="104" fill="#7DD3FC"/>
+
+                    <!-- Bottom 5 mL Green Layer -->
+                    <path d="M-32 28H32V84C32 102 18 116 0 116C-18 116 -32 102 -32 84V28Z" fill="#84CC16"/>
+
+                    <!-- Clear Phase Boundary -->
+                    <line x1="-32" y1="28" x2="32" y2="28" stroke="#1E293B" stroke-width="3.5"/>
+
+                    <!-- Precipitated White DNA Strands at Interface -->
+                    <g class="anim-dna-float">
+                      <path d="M-24 22C-14 6 -4 20 4 4C12 -10 20 8 24 -4" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+                      <path d="M-24 22C-14 6 -4 20 4 4C12 -10 20 8 24 -4" stroke="#1E293B" stroke-width="2.5" stroke-linecap="round"/>
+                      <path d="M-18 10C-8 -6 6 12 16 -12" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+                      <path d="M-18 10C-8 -6 6 12 16 -12" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+                      <circle cx="-8" cy="-8" r="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+                      <circle cx="10" cy="-20" r="3.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+                    </g>
+
+                    <!-- Test Tube Glass Outline -->
+                    <path d="M-34 -128V84C-34 103 -19 118 0 118C19 118 34 103 34 84V-128" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="-42" y1="-128" x2="42" y2="-128" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- DNA Callout Pointer -->
+                  <line x1="158" y1="176" x2="196" y2="176" stroke="#1E293B" stroke-width="4" stroke-linecap="round"/>
+                  <circle cx="156" cy="176" r="5" fill="#1E293B"/>
+                  <rect x="196" y="150" width="94" height="52" rx="26" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+                  <text x="243" y="185" text-anchor="middle" font-size="26" font-weight="900" fill="#1E293B">DNA</text>
+                </svg>
+
+                <!-- Visual "1 tube per person" 6-pair badge (6 people, 6 tubes) -->
+                <div class="per-person-badge" aria-label="1 tube per person">
+                  <div class="person-tube-item">
+                    <svg class="ic-person" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="9.5" r="5.5" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.8"/><path d="M6 27C6 21.5 10.5 18 16 18C21.5 18 26 21.5 26 27" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/></svg>
+                    <svg class="ic-tube" viewBox="0 0 28 32" fill="none"><path d="M9 17H19V23C19 25.8 16.8 28 14 28C11.2 28 9 25.8 9 23V17Z" fill="#84CC16"/><rect x="9" y="10" width="10" height="7" fill="#7DD3FC"/><path d="M8.5 5V23C8.5 26 11 28.5 14 28.5C17 28.5 19.5 26 19.5 23V5" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/><line x1="6.5" y1="5" x2="21.5" y2="5" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/></svg>
+                  </div>
+                  <div class="person-tube-item">
+                    <svg class="ic-person" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="9.5" r="5.5" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.8"/><path d="M6 27C6 21.5 10.5 18 16 18C21.5 18 26 21.5 26 27" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/></svg>
+                    <svg class="ic-tube" viewBox="0 0 28 32" fill="none"><path d="M9 17H19V23C19 25.8 16.8 28 14 28C11.2 28 9 25.8 9 23V17Z" fill="#84CC16"/><rect x="9" y="10" width="10" height="7" fill="#7DD3FC"/><path d="M8.5 5V23C8.5 26 11 28.5 14 28.5C17 28.5 19.5 26 19.5 23V5" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/><line x1="6.5" y1="5" x2="21.5" y2="5" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/></svg>
+                  </div>
+                  <div class="person-tube-item">
+                    <svg class="ic-person" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="9.5" r="5.5" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.8"/><path d="M6 27C6 21.5 10.5 18 16 18C21.5 18 26 21.5 26 27" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/></svg>
+                    <svg class="ic-tube" viewBox="0 0 28 32" fill="none"><path d="M9 17H19V23C19 25.8 16.8 28 14 28C11.2 28 9 25.8 9 23V17Z" fill="#84CC16"/><rect x="9" y="10" width="10" height="7" fill="#7DD3FC"/><path d="M8.5 5V23C8.5 26 11 28.5 14 28.5C17 28.5 19.5 26 19.5 23V5" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/><line x1="6.5" y1="5" x2="21.5" y2="5" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/></svg>
+                  </div>
+                  <div class="person-tube-item">
+                    <svg class="ic-person" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="9.5" r="5.5" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.8"/><path d="M6 27C6 21.5 10.5 18 16 18C21.5 18 26 21.5 26 27" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/></svg>
+                    <svg class="ic-tube" viewBox="0 0 28 32" fill="none"><path d="M9 17H19V23C19 25.8 16.8 28 14 28C11.2 28 9 25.8 9 23V17Z" fill="#84CC16"/><rect x="9" y="10" width="10" height="7" fill="#7DD3FC"/><path d="M8.5 5V23C8.5 26 11 28.5 14 28.5C17 28.5 19.5 26 19.5 23V5" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/><line x1="6.5" y1="5" x2="21.5" y2="5" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/></svg>
+                  </div>
+                  <div class="person-tube-item">
+                    <svg class="ic-person" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="9.5" r="5.5" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.8"/><path d="M6 27C6 21.5 10.5 18 16 18C21.5 18 26 21.5 26 27" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/></svg>
+                    <svg class="ic-tube" viewBox="0 0 28 32" fill="none"><path d="M9 17H19V23C19 25.8 16.8 28 14 28C11.2 28 9 25.8 9 23V17Z" fill="#84CC16"/><rect x="9" y="10" width="10" height="7" fill="#7DD3FC"/><path d="M8.5 5V23C8.5 26 11 28.5 14 28.5C17 28.5 19.5 26 19.5 23V5" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/><line x1="6.5" y1="5" x2="21.5" y2="5" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/></svg>
+                  </div>
+                  <div class="person-tube-item">
+                    <svg class="ic-person" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="9.5" r="5.5" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.8"/><path d="M6 27C6 21.5 10.5 18 16 18C21.5 18 26 21.5 26 27" fill="#CBD5E1" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/></svg>
+                    <svg class="ic-tube" viewBox="0 0 28 32" fill="none"><path d="M9 17H19V23C19 25.8 16.8 28 14 28C11.2 28 9 25.8 9 23V17Z" fill="#84CC16"/><rect x="9" y="10" width="10" height="7" fill="#7DD3FC"/><path d="M8.5 5V23C8.5 26 11 28.5 14 28.5C17 28.5 19.5 26 19.5 23V5" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/><line x1="6.5" y1="5" x2="21.5" y2="5" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+
+      function activateStep(index) {
+        const safeIndex = (index + tabs.length) % tabs.length;
+        tabs.forEach((tab, i) => {
+          const isSelected = i === safeIndex;
+          tab.setAttribute('aria-selected', String(isSelected));
+          tab.tabIndex = isSelected ? 0 : -1;
+        });
+        panels.forEach((panel, i) => {
+          panel.classList.toggle('active', i === safeIndex);
+        });
+      }
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateStep(index));
+        tab.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            activateStep(index + 1);
+            tabs[(index + 1) % tabs.length].focus();
+          } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            activateStep(index - 1);
+            tabs[(index - 1 + tabs.length) % tabs.length].focus();
+          }
+        });
+      });
+
+      // Number keys 1-4 quick switch
+      document.addEventListener('keydown', (e) => {
+        if (e.key >= '1' && e.key <= '4' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          activateStep(Number(e.key) - 1);
+        }
+      });
+
+      // Replay SVG animations cleanly on click
+      document.querySelectorAll('[data-replay]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const panel = document.getElementById(btn.dataset.replay);
+          if (!panel) return;
+          const animated = panel.querySelectorAll('[class*="anim-"]');
+          animated.forEach((el) => {
+            el.style.animation = 'none';
+            void el.getBoundingClientRect();
+            el.style.animation = '';
+          });
+        });
+      });
+
+      // Step 3 interactive card focus & replay
+      const lysisCards = Array.from(document.querySelectorAll('.lysis-card'));
+      lysisCards.forEach((card) => {
+        card.addEventListener('click', () => {
+          lysisCards.forEach((c) => c.classList.remove('highlight'));
+          card.classList.add('highlight');
+          card.querySelectorAll('[class*="anim-"]').forEach((el) => {
+            el.style.animation = 'none';
+            void el.getBoundingClientRect();
+            el.style.animation = '';
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
